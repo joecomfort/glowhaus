@@ -151,6 +151,16 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
 #note{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;z-index:9}
 #note a{color:#fff;font-weight:700}
 
+/* my routine */
+.home .under li{font-size:13px}
+.my>*+section,.my>section+*{margin-top:34px}
+.my>h2{margin:34px 0 4px}.my>:first-child{margin-top:0}
+.my .answers{margin-top:14px}
+.again .line{grid-template-columns:60px 1fr auto}
+.uses{padding-bottom:20px}.uses p{padding:0 0 4px}.uses dl{margin:8px 0 14px}
+.careful h2{margin-bottom:8px}
+#feeling:focus{outline:none}
+
 /* skin quiz */
 .takequiz{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:600;color:var(--on)}
 .help{margin-top:10px;max-width:56ch}
@@ -260,8 +270,11 @@ const PACKS = {
   Sunscreen: ['M56 168h48v32H56z', 'M44 58q0-6 6-6h60q6 0 6 6l-9 110H53z', 48, 62, 98],
   Body: ['M58 14h40v9H58zM74 23h12v15H74z', 'M36 52q0-14 14-14h60q14 0 14 14v134q0 14-14 14H50q-14 0-14-14z', 36, 88, 104],
 };
+const INSIDE = { Cleanser: [52, 200], Toner: [58, 200], Serum: [92, 200], Treatment: [52, 172], Moisturiser: [140, 200], Sunscreen: [52, 168], Body: [38, 200] }; // Where each pack is full and empty
+let fills = 0;
 const PAINT = ['#FFFFFF', '#F7B7A3', '#FFD24A', '#C9B8E8', '#8CC5E8', '#F3E3B3', '#9ED6A5'];
-function pack(p) {
+/** level is how full the pack is, from 0 to 1. Without it the pack is drawn full. */
+function pack(p, level) {
   const [cap, bottle, , width, y] = PACKS[p.step] || PACKS.Cleanser;
   const brands = [...new Set(shop.products.map(x => x.brand))].sort(), colour = PAINT[Math.max(brands.indexOf(p.brand), 0) % PAINT.length];
   const lines = p.brand.split(' ').reduce((out, w) => { const last = out[out.length - 1]; if (last && (last + ' ' + w).length <= 9) out[out.length - 1] = last + ' ' + w; else out.push(w); return out; }, []);
@@ -269,7 +282,15 @@ function pack(p) {
   const svg = document.createElementNS(ns, 'svg'), add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.append(e); };
   svg.setAttribute('viewBox', '30 10 100 191'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Drawing of ' + p.name);
   add('path', { d: cap, fill: '#123B3A', class: 'cap' });
-  add('path', { d: bottle, fill: colour, stroke: '#123B3A', 'stroke-width': 2 });
+  if (level === undefined) add('path', { d: bottle, fill: colour, stroke: '#123B3A', 'stroke-width': 2 });
+  else {
+    const [top, bottom] = INSIDE[p.step] || INSIDE.Cleanser, id = 'fill' + (++fills), line = bottom - (bottom - top) * level;
+    const clip = document.createElementNS(ns, 'clipPath'), shape = document.createElementNS(ns, 'path');
+    clip.id = id; shape.setAttribute('d', bottle); clip.append(shape); svg.append(clip);
+    add('path', { d: bottle, fill: '#fff' });
+    add('rect', { x: 30, y: line, width: 100, height: bottom - line, fill: colour === '#FFFFFF' ? '#CFE3F2' : colour, 'clip-path': 'url(#' + id + ')' });
+    add('path', { d: bottle, fill: 'none', stroke: '#123B3A', 'stroke-width': 2 });
+  }
   lines.forEach((l, i) => add('text', { x: 80, y: y + i * (size + 2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 700, 'font-family': 'Gabarito,system-ui,sans-serif', fill: '#123B3A' }, l));
   add('text', { x: 80, y: y + lines.length * (size + 2) + 5, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'system-ui,sans-serif', fill: '#123B3A' }, p.size);
   return svg;
@@ -284,7 +305,7 @@ function shopPage() {
   const pills = el('div', { className: 'pills', attrs: { role: 'group', 'aria-label': 'What your skin needs' } });
   const says = el('p', { attrs: { 'aria-live': 'polite' } }), switcher = el('div', { className: 'switch', attrs: { role: 'group', 'aria-label': 'Time of day' } });
   const stand = el('ul', { className: 'stand' }), under = el('ul', { className: 'under', attrs: { 'aria-hidden': 'true' } });
-  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'What does your skin need?' }), el('a', { className: 'takequiz', href: routine ? '#/routine' : '#/quiz', textContent: routine ? 'See your routine' : 'Not sure? Take the 1-minute skin quiz' }), pills, el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
+  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'What does your skin need?' }), el('a', { className: 'takequiz', href: routine ? '#/routine' : '#/quiz', textContent: routine ? 'See your quiz result' : 'Not sure? Take the 1-minute skin quiz' }), home.code ? el('a', { className: 'takequiz', style: 'margin-left:20px', href: '#/my', textContent: 'My routine' }) : null, pills, el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
   const advice = el('p', { className: 'advice' }), count = el('div', { className: 'count', attrs: { 'aria-live': 'polite' } }), grid = el('ul', { className: 'grid' });
   const choose = (key, label, options) => { const s = el('select', { attrs: { 'aria-label': label }, onchange: () => { pick[key] = s.value; update(); } }, ...options.map(([v, t]) => new Option(t, v, false, v === pick[key]))); return s; };
   const words = el('input', { type: 'search', value: pick.words, placeholder: 'Search a product or ingredient', attrs: { 'aria-label': 'Search a product or ingredient' }, oninput: () => { pick.words = words.value; list(); } });
@@ -555,6 +576,68 @@ function saveForm(mine) {
   return form;
 }
 
+// ---------- my routine: what this customer has at home ----------
+let home = store.get('my', {}); // {code, data}
+const daysLeft = p => p.days === null ? '' : p.days <= 0 ? 'Should be finished' : p.days < 14 ? 'About ' + p.days + (p.days === 1 ? ' day' : ' days') + ' left' : 'About ' + Math.round(p.days / 7) + ' weeks left';
+function myPage(code) {
+  if (code && code !== home.code) { home = { code }; store.set('my', home); }
+  if (!home.code) return messagePage('My routine', 'Your routine page opens after your first delivery. Find your order, then tap See my routine.', el('a', { className: 'main', href: '#/track', textContent: 'Find my order' }));
+  const box = el('div'), opened = home.code;
+  const failedPage = text => box.replaceChildren(...messagePage('We could not open your routine', text, el('div', {}, el('button', { className: 'main wide', textContent: 'Try again', onclick: load }), el('a', { className: 'other wide', href: '#/track', textContent: 'Find my order' }))));
+  async function load() {
+    try { const data = await api('myRoutine', opened); if (home.code !== opened) return; home.data = data; store.set('my', home); draw(); }
+    catch (e) { if (home.data) note(e.message); else failedPage(e.message); }
+  }
+  /** Sends one change, then draws the page again with the answer. */
+  async function change(button, done, action, ...args) {
+    const label = button.textContent; button.disabled = true; button.textContent = 'Please wait…';
+    try { home.data = await api(action, opened, ...args); store.set('my', home); draw(); if (done) note(done); return true; }
+    catch (e) { note(e.message); button.disabled = false; button.textContent = label; return false; }
+  }
+  let time = pick.time, answered = '';
+  function draw() {
+    document.title = 'My routine, ' + shop.name;
+    const d = home.data, rank = p => STEP_ORDER.indexOf(p.step), all = d.products.slice().sort((a, b) => rank(a) - rank(b)), using = all.filter(p => p.days === null || p.days > -14);
+    if (!all.length) { box.replaceChildren(...messagePage('Nothing here yet', 'Your products appear here after your next delivery.', el('a', { className: 'main', href: '#/', textContent: 'See all products' }))); return; }
+    // The shelf
+    const switcher = el('div', { className: 'switch', attrs: { role: 'group', 'aria-label': 'Time of day' } }), says = el('p'), stand = el('ul', { className: 'stand' }), under = el('ol', { className: 'under' });
+    const shelf = el('section', { className: 'shelf home' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'My routine' }), el('p', { className: 'help', textContent: 'Hi ' + d.name + '. Each pack shows about how much you should have left.' }), el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
+    const fill = () => {
+      shelf.classList.toggle('night', time === 'Night');
+      switcher.replaceChildren(...['Morning', 'Night'].map(t => el('button', { textContent: t, attrs: { 'aria-pressed': time === t }, onclick: () => { time = t; fill(); [...switcher.children].find(b => b.textContent === t).focus({ preventScroll: true }); } })));
+      const now = using.filter(p => p.when === 'Both' || p.when === time);
+      says.textContent = d.reacting ? 'Do not use these for now' : now.length > 1 ? 'Use them from left to right' : now.length ? 'One product for this time' : 'Nothing to use at this time';
+      stand.replaceChildren(...now.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name + (daysLeft(p) ? ', ' + daysLeft(p).toLowerCase() : '') } }, pack(p, p.level)))));
+      under.replaceChildren(...now.map((p, i) => el('li', {}, (i + 1) + '. ' + (p.step === 'Body' ? 'Body care' : p.step), el('span', { textContent: daysLeft(p).replace('About ', '') }))));
+    };
+    fill();
+    // Buying again. Hidden while their skin is reacting
+    const offer = p => { const s = find(p.id); return s && s.left ? s : null; }, low = d.reacting ? [] : all.filter(p => p.soon && !p.coming && offer(p)), wanted = low.filter(p => !bag[p.id]);
+    const buy = low.length ? el('section', { className: 'again' }, el('h2', { textContent: 'Finishing soon' }), ...low.map(p => el('div', { className: 'line' }, photo(p), el('div', {}, el('a', { href: '#/product/' + p.id, textContent: p.name }), el('p', { className: 'small', textContent: daysLeft(p) + (p.days > 0 ? ', until ' + p.finish : '') }),
+        el('button', { type: 'button', className: 'text', style: 'padding-left:0', textContent: 'I still have plenty', attrs: { 'aria-label': 'I still have plenty of ' + p.name }, onclick: e => change(e.currentTarget, 'We will ask again in about 2 weeks', 'routineKeep', p.id) })), el('span', { className: 'price', textContent: naira(offer(p).price) }))),
+      wanted.length ? el('button', { className: 'main wide', textContent: 'Add ' + (['', 'it', 'both'][wanted.length] || 'all ' + wanted.length) + ' to my bag, ' + naira(wanted.reduce((t, p) => t + offer(p).price, 0)), onclick: () => { wanted.forEach(p => { bag[p.id] = 1; }); saveBag(); location.hash = '#/bag'; } }) : el('a', { className: 'main wide', href: '#/bag', textContent: 'In your bag. Go to bag' })) : null;
+    // How is it going?
+    const ask = (label, value) => el('button', { type: 'button', textContent: label, onclick: async e => { if (await change(e.currentTarget, '', 'routineAnswer', value)) { answered = value; draw(); $('feeling')?.scrollIntoView({ block: 'center' }); $('feeling')?.focus({ preventScroll: true }); } } });
+    const stop = d.reacting ? el('div', { className: 'careful', id: 'feeling', tabIndex: -1 }, el('h2', { textContent: 'Stop using your new products' }), el('p', { textContent: 'Rinse with cool water. Do not put any other product on it.' }), el('p', { textContent: 'Go to a hospital now if your face, lips or tongue are swelling, or it is hard to breathe.' }), el('p', { textContent: 'See a doctor if it does not settle. We have been told and will message you.' }), waLink('Message us now', 'Hi, my skin is reacting to something I bought from you.', 'main wide')) : null;
+    const feeling = d.reacting ? null : answered ? el('section', { id: 'feeling', tabIndex: -1 }, el('h2', { textContent: answered === 'Good' ? 'Good to hear' : 'We will message you on WhatsApp' }), el('p', { textContent: answered === 'Good' ? 'Keep going, and give each new product 6 to 8 weeks.' : 'You can also write to us now.' }), answered === 'Good' ? null : waLink('Message us', 'Hi, I have a question about my routine.'))
+      : el('section', {}, el('h2', { textContent: 'How is your skin doing?' }), el('p', { textContent: 'We save your answer so we can help you.' }), el('div', { className: 'answers' }, ask('It is going well', 'Good'), ask('I have a question', 'Question'), ask('Burning, itching, swelling or a rash', 'Reaction')));
+    // Everything they have, with how to use it
+    const list = all.map(p => { const s = offer(p); return el('details', {}, el('summary', { textContent: p.name }), el('div', { className: 'uses' }, p.how ? el('p', { textContent: p.how }) : null,
+      el('dl', {}, ...[['Use it', { Morning: 'In the morning', Night: 'At night' }[p.when] || 'Morning and night'], ['Finishes', p.coming ? 'A new one is on the way' : p.finish ? 'Around ' + p.finish : ''], ['Use before', p.before]].filter(x => x[1]).flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
+      p.expired ? el('p', { className: 'tag bad', textContent: 'This pack has expired. Do not use it.' }) : null, d.reacting ? null : el('a', { className: 'other', href: '#/product/' + p.id, textContent: s ? 'Buy again, ' + naira(s.price) : 'Sold out. Tell me when it is back' }))); });
+    const advice = bagAdvice(using);
+    box.replaceChildren(shelf, el('div', { className: 'wrap narrow page my' }, stop, buy, feeling, el('h2', { textContent: 'How to use what you have' }), el('div', {}, ...list), advice.length ? el('div', { className: 'careful' }, ...advice.map(t => el('p', { textContent: t }))) : null,
+      el('p', { className: 'small', style: 'margin-top:14px', textContent: 'How long a pack lasts is our estimate. Yours may finish sooner or later.' }),
+      el('h2', { textContent: 'Messages' }), el('p', { textContent: d.reminders ? 'We message you on WhatsApp when something is about to finish, and to check on your skin.' : 'Refill reminders and check-ins are off. You still get messages about your orders.' }),
+      el('button', { className: 'other wide', textContent: d.reminders ? 'Turn off these messages' : 'Turn messages back on', onclick: e => change(e.currentTarget, d.reminders ? 'Messages are off' : 'Messages are on', 'routineReminders', !d.reminders) }),
+      el('p', { className: 'small', style: 'margin-top:18px', textContent: 'This link is private. Anyone who has it can see your first name and products.' }),
+      el('button', { className: 'text', style: 'padding-left:0', textContent: 'Remove my routine from this phone', onclick: () => { home = {}; store.set('my', home); location.hash = '#/'; } })));
+  }
+  if (home.data) draw(); else box.append(el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Opening your routine…' })));
+  load();
+  return [box];
+}
+
 // ---------- one product ----------
 /** Photos and the video. The video only loads when it is tapped, to save data. */
 function gallery(p) {
@@ -616,9 +699,9 @@ function productPage(id) {
       el('dl', {}, ...spec.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
       waLink('Ask about this product', 'Hi, I have a question about ' + p.name + ' (' + p.id + ').'))))];
 }
-/** Simple safety notes about what is in the bag together. */
-function bagAdvice() {
-  const items = Object.keys(bag).map(find).filter(Boolean), strong = items.filter(p => p.strong && p.step !== 'Body');
+/** Simple safety notes about products used together. */
+function bagAdvice(items = Object.keys(bag).map(find).filter(Boolean)) {
+  const strong = items.filter(p => p.strong && p.step !== 'Body');
   return [strong.length > 1 ? 'You have ' + strong.length + ' strong products: ' + strong.map(p => p.name).join(', ') + '. Do not start them together. Use one for a few weeks first, and never both on the same night.' : '',
     strong.length && !items.some(p => p.step === 'Sunscreen') ? 'Strong products make skin burn more easily in the sun. If you do not have a sunscreen yet, add one.' : ''].filter(Boolean);
 }
@@ -722,6 +805,7 @@ function orderPage(id) {
       waiting && o.hasReceipt ? el('p', { className: 'tag good', style: 'margin-top:14px', textContent: 'We have your receipt.' }) : null,
       error, el('ol', { className: 'steps' }, ...steps.map(([t, s], i) => el('li', { className: i < done ? 'done' : '' }, t, s ? el('span', { textContent: s }) : null))),
       el('dl', {}, el('dt', { textContent: 'Products' }), el('dd', { textContent: o.items }), el('dt', { textContent: 'Delivery' }), el('dd', { textContent: o.area + ', ' + (o.fee ? naira(o.fee) : 'free') }), el('dt', { textContent: 'Total' }), el('dd', { textContent: naira(o.total) })),
+      o.routine ? el('a', { className: 'main wide', href: '#/my/' + o.routine, textContent: 'See my routine' }) : null,
       waLink('Get updates on WhatsApp', 'Hi, please send me updates for order ' + o.id + '.'),
       el('button', { className: 'text', textContent: 'Check for news', onclick: async e => { e.target.textContent = 'Checking…'; await refresh(); } }),
       el('p', { className: 'small', textContent: 'To open this order on another phone, use Track with ' + o.id + ' and your phone number.' })].filter(Boolean));
@@ -749,7 +833,7 @@ function trackPage(wanted) {
     try { order = await api('trackOrder', f.id, f.phone); remember(order.id, f.phone); location.hash = '#/order/' + order.id; }
     catch (err) { error.textContent = err.message; go.disabled = false; go.textContent = 'Track order'; }
   } }, el('label', {}, 'Order number', el('input', { className: 'field', name: 'id', value: wanted || '', required: true, maxLength: 30, placeholder: 'GH-261226-143005', autocapitalize: 'characters', autocomplete: 'off' })), el('label', {}, 'Phone number on the order', el('input', { className: 'field', name: 'phone', type: 'tel', required: true, maxLength: 20, value: me.phone || '' })), error, go);
-  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Track your order' }),
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Track your order' }), home.code ? el('p', { style: 'margin-top:12px' }, el('a', { href: '#/my', textContent: 'See my routine' })) : null,
     ...(orders.length ? [el('h2', { textContent: 'On this phone' }), ...orders.map(o => el('div', { className: 'mine' }, el('a', { href: '#/order/' + o.id, textContent: o.id }), el('button', { className: 'text', style: 'padding:0;min-height:0', textContent: 'Remove', attrs: { 'aria-label': 'Remove ' + o.id + ' from this phone' }, onclick: () => { orders = orders.filter(x => x.id !== o.id); store.set('orders', orders); show(false); } }))), el('h2', { textContent: 'Find another order' })] : []), form)];
 }
 function questionsPage() {
@@ -766,7 +850,7 @@ function show(moved = true) {
   $('shopName').textContent = shop.name; drawBagCount();
   $('foot').replaceChildren(shop.name + '. We suggest products, but we do not diagnose. See a doctor about a skin problem that worries you. ', waLink('Message us on WhatsApp', 'Hi', '') || '');
   const pages = { product: () => productPage(decodeURIComponent(id || '')), bag: bagPage, order: () => orderPage(id), track: () => trackPage(decodeURIComponent(id || '')), questions: questionsPage,
-    quiz: () => quizPage(id), care: carePage, routine: () => routinePage(decodeURIComponent(id || '')) };
+    quiz: () => quizPage(id), care: carePage, my: () => myPage(id), routine: () => routinePage(decodeURIComponent(id || '')) };
   $('view').replaceChildren(...(pages[page] || shopPage)());
   document.querySelectorAll('.top nav a').forEach(a => a.hash === '#/' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const h = document.querySelector('h1');
@@ -790,7 +874,7 @@ async function start() {
   const before = JSON.stringify(shop);
   await loadShop();
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if (!shop || /^#\/product\//.test(location.hash) && !document.querySelector('.item') || (JSON.stringify(shop) !== before && !typing && !/^#\/(order|quiz)/.test(location.hash))) show(false);
+  if (!shop || /^#\/product\//.test(location.hash) && !document.querySelector('.item') || (JSON.stringify(shop) !== before && !typing && !/^#\/(order|quiz|my)/.test(location.hash))) show(false);
 }
 start();
 </script>
