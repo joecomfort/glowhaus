@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#A9DAD3">
+<meta name="robots" content="noindex">
+<meta name="description" content="Skincare for your skin type and budget. See what is in stock, order and track your delivery.">
+<title>Skincare shop</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23A9DAD3'/><path d='M42 14h16v18H42z' fill='%23123B3A'/><rect x='28' y='34' width='44' height='52' rx='10' fill='%23FFD24A'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#123B3A;--soft:#4C6665;--tile:#D5EEEA;--wall:#A9DAD3;--grout:#C4E7E2;--sun:#FFD24A;--line:#CFE0DE;--good:#17663F;--warn:#8A4B00;--bad:#A3212B;--head:Gabarito,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,8.5vw,52px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700}
+h1:focus{outline:none}
+p{margin:0}
+a{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+.narrow{max-width:560px}
+
+/* top */
+.top{position:sticky;top:0;z-index:5;background:var(--wall)}
+.top .wrap{display:flex;align-items:center;gap:4px;min-height:60px}
+.name{font:700 20px/1.1 var(--head);text-decoration:none;color:var(--ink);margin-right:auto;padding:8px 0}
+.top nav{display:flex;align-items:center}
+.top nav a{color:var(--ink);text-decoration:none;padding:11px 9px;font-size:15px}
+.top nav a[aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.top nav .bag{background:var(--ink);color:#fff;border-radius:99px;padding:9px 15px;margin-left:5px;font-weight:600;white-space:nowrap}
+.top nav .bag[aria-current=page]{text-decoration:none}
+
+/* the shelf */
+.shelf{--wall:#A9DAD3;--grout:#C4E7E2;--on:#123B3A;background-color:var(--wall);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:56px 56px;color:var(--on);overflow:hidden}
+.shelf.night{--wall:#1F3158;--grout:#2B3F69;--on:#fff}
+.shelf h1{padding-top:22px}
+.shelf .pills{flex-wrap:nowrap;overflow-x:auto;margin:14px -16px 0;padding:4px 16px;scrollbar-width:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{flex:none;border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:8px 15px;min-height:44px;color:var(--ink);font-weight:600;font-size:15px}
+.pill[aria-pressed=true]{background:var(--sun)}
+.shelf :focus-visible{outline-color:var(--on)}
+.light{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-top:14px}
+.light p{font-weight:600}
+.switch{display:inline-flex;background:#fff;border-radius:99px;padding:3px;border:1.5px solid var(--ink)}
+.switch button{border:0;background:none;border-radius:99px;min-height:42px;padding:6px 15px;font-weight:600;font-size:15px;color:var(--ink)}
+.switch button[aria-pressed=true]{background:var(--sun)}
+.night .switch button[aria-pressed=true]{background:#1F3158;color:#fff}
+.night .stand .cap{fill:#DCE6F5}
+.stand{display:flex;gap:0;align-items:flex-end;list-style:none;margin:20px 0 0;padding:0;min-height:176px}
+.stand li{flex:1 1 0;min-width:0;max-width:150px}
+.stand a{display:block;color:var(--on);text-decoration:none}
+.stand svg{display:block;width:100%;height:auto;max-height:230px}
+.board{background:#fff;height:14px;margin:0 -16px;box-shadow:0 10px 0 rgba(18,59,58,.18)}
+.under{display:flex;gap:0;list-style:none;margin:0;padding:20px 0 24px}
+.under li{flex:1 1 0;min-width:0;max-width:150px;text-align:center;font-size:12px;line-height:1.35;font-weight:600}
+.under li a{color:var(--on);display:block;padding:4px 0;text-decoration:none}
+.under span{display:block;font-weight:400}
+.advice{padding:18px 0 0;max-width:62ch}
+
+/* product list */
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:22px 0 16px;scroll-margin-top:70px}
+.bar input{grid-column:1/-1;border:1.5px solid #7d9896;border-radius:8px;padding:10px 14px;min-height:50px;width:100%;background:#fff}
+.bar select{border:0;border-bottom:1.5px solid var(--ink);background:#fff;padding:8px 2px;min-height:44px;width:100%;min-width:0}
+.count{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px;list-style:none;margin:0;padding:0 0 40px}
+.card{text-decoration:none;color:inherit;display:block}
+.pic{aspect-ratio:1;background:var(--tile);overflow:hidden;position:relative;border-radius:8px}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic svg{position:absolute;left:0;right:0;bottom:0;margin:auto;height:88%;width:100%}
+.pic:has(svg)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;background:#fff;border-top:1px solid var(--line)}
+.pic:has(svg) svg{bottom:7%;height:84%}
+.card h3{font-size:16px;font-weight:500;margin-top:10px;line-height:1.25}
+.price{font-weight:700;white-space:nowrap}
+.small{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.tag{font-size:14px;font-weight:600}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.gone .pic>*{filter:grayscale(1);opacity:.45}
+
+/* one product */
+.back{display:inline-block;padding:14px 0;font-size:15px}
+.item{display:grid;gap:22px;padding-bottom:40px}
+.pic iframe{width:100%;height:100%;border:0;display:block;background:#000}
+.thumbs{display:flex;gap:8px;margin-top:8px}
+.thumbs button{width:64px;height:72px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:var(--tile);color:var(--ink);font-weight:700;font-size:14px}
+.thumbs button[aria-pressed=true]{border-color:var(--ink)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.waitlist{border-top:2px solid var(--tile);margin-top:18px;padding-top:16px}
+.item h1,.page h1{font-size:34px}
+.item .price{font:700 26px/1 var(--head);margin:12px 0}
+.careful{border-left:5px solid var(--sun);padding:4px 0 4px 14px;margin:18px 0}
+.careful p+p{margin-top:8px}
+.how{margin-top:20px}
+.how h2{font-size:20px;margin-bottom:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin:16px 0}
+dt{color:var(--soft)}dd{margin:0}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--ink);border-radius:99px}
+.step button{border:0;background:none;width:44px;height:44px;font-size:22px;line-height:1}
+.step button:disabled{opacity:.3}
+.step output{min-width:24px;text-align:center;font-weight:700}
+.main,.other{display:inline-flex;justify-content:center;align-items:center;border-radius:99px;min-height:50px;padding:12px 22px;font-weight:700;text-decoration:none;text-align:center}
+.main{background:var(--ink);color:#fff;border:1.5px solid var(--ink)}
+.other{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+button:disabled{cursor:default}
+.main:disabled,.other:disabled{opacity:.55}
+.buy{display:flex;gap:12px;margin:18px 0 12px}
+.buy .main{flex:1}
+.wide{width:100%;margin-top:12px}
+
+/* bag, order, track */
+.page{padding-top:26px;padding-bottom:56px}
+.page>h2{margin:32px 0 4px}
+.line{display:grid;grid-template-columns:68px 1fr auto;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.line .pic{}
+.line .step{margin-top:8px}
+.text{background:none;border:0;text-decoration:underline;padding:10px;min-height:44px}
+label{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.field{display:block;width:100%;margin-top:5px;padding:12px;min-height:50px;border:1.5px solid #7d9896;border-radius:8px;background:#fff;font-weight:400;font-size:16px}
+.sum{display:flex;justify-content:space-between;gap:16px;padding:6px 0}
+.sum.total{font:700 24px/1.2 var(--head);border-top:2px solid var(--ink);margin-top:8px;padding-top:12px}
+.error{color:var(--bad);font-weight:600;margin-top:12px}
+.error:empty{display:none}
+.bank{background:var(--tile);border-radius:8px;padding:20px;margin:20px 0}
+.bank strong{font:700 34px/1.1 var(--head);display:block;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.bank .amount{margin-bottom:16px}
+.bank .row{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.bank button{border:1.5px solid var(--ink);background:#fff;border-radius:99px;padding:8px 16px;min-height:44px;font-weight:600}
+.steps{list-style:none;margin:24px 0;padding:0}
+.steps li{position:relative;padding:0 0 22px 34px;color:var(--soft)}
+.steps li:before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;border:2.5px solid #8fa9a7;background:#fff;z-index:1}
+.steps li:after{content:"";position:absolute;left:8px;top:8px;bottom:-8px;width:2.5px;background:var(--line)}
+.steps li:last-child:after{display:none}
+.steps .done{color:var(--ink);font-weight:600}
+.steps .done:before{background:var(--ink);border-color:var(--ink)}
+.steps .done span{font-weight:400}
+.steps span{display:block;font-size:14px}
+details{border-bottom:1px solid var(--line)}
+summary{padding:16px 0;font:500 19px/1.3 var(--head);cursor:pointer}
+details p{padding:0 0 18px;max-width:62ch}
+.mine{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.file{position:relative;overflow:hidden;cursor:pointer}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px}
+#note{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;z-index:9}
+#note a{color:#fff;font-weight:700}
+
+@media(min-width:760px){
+  .shelf h1{padding-top:34px}
+  .shelf .pills{flex-wrap:wrap;margin:16px 0 0;padding:4px 0}
+  .stand{gap:18px;min-height:250px}.under{gap:18px}.under li{font-size:15px}
+  .board{margin:0}
+  .bar{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.bar input{grid-column:auto}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
+  .item{grid-template-columns:1fr 1fr;gap:48px;padding-top:6px}
+  .top nav a{padding:11px 14px;font-size:16px}
+}
+@media(max-width:400px){.top .name{font-size:18px}.top nav a{padding:11px 7px;font-size:14px}.top nav .bag{padding:9px 12px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="name" href="#/" id="shopName">Skincare shop</a>
+  <nav aria-label="Main"><a href="#/questions">Questions</a><a href="#/track">Track</a><a class="bag" href="#/bag" id="bagLink">Bag</a></nav>
+</div></header>
+<main id="view"><div class="wrap page"><p>Loading the shop…</p></div></main>
+<footer><div class="wrap small" id="foot"></div></footer>
+<div id="note" role="status" hidden></div>
+
+<script>
+// The web app address of the Apps Script behind this shop. It must end in /exec.
+const API_URL = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbw1pSH9u19Slr9zLF5n4LOKW3S5B736qFnP6pBMKXiSh4M82wGBD6pX7_DrLHPj4x1Nmg/exec';
+
+const $ = id => document.getElementById(id);
+const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
+const el = (tag, props = {}, ...kids) => {
+  const { attrs, ...rest } = props, e = Object.assign(document.createElement(tag), rest);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== ''));
+  return e;
+};
+const store = {
+  get(k, or) { try { return JSON.parse(localStorage.getItem('glow_' + k)) ?? or; } catch (e) { return or; } },
+  set(k, v) { try { localStorage.setItem('glow_' + k, JSON.stringify(v)); } catch (e) { /* private browsing: works without saving */ } },
+};
+let shop = store.get('shop', null), bag = store.get('bag', {}), me = store.get('me', {}), orders = store.get('orders', []), asked = store.get('asked', []);
+let fresh = false, failed = '', noteTimer, order = null, sending = { body: '', key: '' };
+const lagosHour = () => Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Africa/Lagos' }).format(new Date()));
+const pick = { concern: '', skin: '', step: '', brand: '', sort: 'pop', words: '', time: lagosHour() >= 17 || lagosHour() < 4 ? 'Night' : 'Morning' };
+
+async function api(action, ...args) {
+  let res;
+  try {
+    // Plain text avoids a browser check that Apps Script cannot answer
+    res = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, args }) });
+    res = await res.json();
+  } catch (e) { throw new Error('The shop did not answer. Check your network and try again.'); }
+  if (!res.ok) throw Object.assign(new Error(res.error), { refresh: res.refresh });
+  return res.result;
+}
+async function loadShop() {
+  try { shop = await api('shop'); store.set('shop', shop); asked = asked.filter(id => { const p = find(id); return p && !p.left; }); store.set('asked', asked); fresh = true; failed = ''; }
+  catch (e) { failed = e.message; }
+}
+function note(...kids) {
+  clearTimeout(noteTimer);
+  $('note').replaceChildren(...kids); $('note').hidden = false;
+  noteTimer = setTimeout(() => { $('note').hidden = true; }, 5000);
+}
+const wa = text => 'https://wa.me/' + shop.whatsapp + '?text=' + encodeURIComponent(text);
+const waLink = (label, text, cls = 'other wide') => !shop.whatsapp ? null : el('a', { className: cls, href: wa(text), target: '_blank', rel: 'noopener', textContent: label });
+const find = id => shop.products.find(p => p.id === id);
+const photo = p => el('div', { className: 'pic' }, p.photos.length ? el('img', { src: p.photos[0], alt: p.name, loading: 'lazy', onerror() { this.replaceWith(pack(p)); } }) : pack(p));
+const stockTag = p => !p.left ? el('span', { className: 'tag bad', textContent: 'Sold out' }) : p.low ? el('span', { className: 'tag warn', textContent: p.left === 1 ? 'Last one' : 'Only ' + p.left + ' left' }) : null;
+const plain = c => c.toLowerCase();
+
+// ---------- drawings of the packs, for products without a photo. Every pack stands on y = 200 ----------
+const PACKS = {
+  Cleanser: ['M62 26h34v9H62zM74 35h12v17H74z', 'M42 64q0-12 12-12h52q12 0 12 12v124q0 12-12 12H54q-12 0-12-12z', 42, 76, 110],
+  Toner: ['M62 24h36v34H62z', 'M46 74q0-16 16-16h36q16 0 16 16v114q0 12-12 12H58q-12 0-12-12z', 46, 68, 118],
+  Serum: ['M65 62q0-18 15-18t15 18v10H65zM58 70h44v22H58z', 'M44 112q0-20 20-20h32q20 0 20 20v76q0 12-12 12H56q-12 0-12-12z', 44, 72, 134],
+  Treatment: ['M58 172h44v28H58z', 'M42 52h76l-12 120H54z', 48, 60, 98],
+  Moisturiser: ['M34 110h92v30H34z', 'M38 140h84v44q0 16-16 16H54q-16 0-16-16z', 38, 84, 160],
+  Sunscreen: ['M56 168h48v32H56z', 'M44 58q0-6 6-6h60q6 0 6 6l-9 110H53z', 48, 62, 98],
+  Body: ['M58 14h40v9H58zM74 23h12v15H74z', 'M36 52q0-14 14-14h60q14 0 14 14v134q0 14-14 14H50q-14 0-14-14z', 36, 88, 104],
+};
+const PAINT = ['#FFFFFF', '#F7B7A3', '#FFD24A', '#C9B8E8', '#8CC5E8', '#F3E3B3', '#9ED6A5'];
+function pack(p) {
+  const [cap, bottle, , width, y] = PACKS[p.step] || PACKS.Cleanser;
+  const brands = [...new Set(shop.products.map(x => x.brand))].sort(), colour = PAINT[Math.max(brands.indexOf(p.brand), 0) % PAINT.length];
+  const lines = p.brand.split(' ').reduce((out, w) => { const last = out[out.length - 1]; if (last && (last + ' ' + w).length <= 9) out[out.length - 1] = last + ' ' + w; else out.push(w); return out; }, []);
+  const size = Math.min(15, (width - 8) / Math.max(...lines.map(l => l.length)) / .56), ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'), add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.append(e); };
+  svg.setAttribute('viewBox', '30 10 100 191'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Drawing of ' + p.name);
+  add('path', { d: cap, fill: '#123B3A', class: 'cap' });
+  add('path', { d: bottle, fill: colour, stroke: '#123B3A', 'stroke-width': 2 });
+  lines.forEach((l, i) => add('text', { x: 80, y: y + i * (size + 2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 700, 'font-family': 'Gabarito,system-ui,sans-serif', fill: '#123B3A' }, l));
+  add('text', { x: 80, y: y + lines.length * (size + 2) + 5, 'text-anchor': 'middle', 'font-size': 9, 'font-family': 'system-ui,sans-serif', fill: '#123B3A' }, p.size);
+  return svg;
+}
+
+// ---------- shop ----------
+const ORDER_OF_USE = ['Cleanser', 'Toner', 'Serum', 'Treatment', 'Moisturiser', 'Sunscreen', 'Body'];
+const suits = p => (!pick.concern || p.concerns.includes(pick.concern)) && (!pick.skin || p.skin.includes('All') || p.skin.includes(pick.skin));
+function shopPage() {
+  const has = key => [...new Set(shop.products.flatMap(p => p[key]))], steps = ORDER_OF_USE.filter(s => has('step').includes(s));
+  const concerns = shop.guide.map(g => g.concern).filter(c => has('concerns').includes(c));
+  const pills = el('div', { className: 'pills', attrs: { role: 'group', 'aria-label': 'What your skin needs' } });
+  const says = el('p', { attrs: { 'aria-live': 'polite' } }), switcher = el('div', { className: 'switch', attrs: { role: 'group', 'aria-label': 'Time of day' } });
+  const stand = el('ul', { className: 'stand' }), under = el('ul', { className: 'under', attrs: { 'aria-hidden': 'true' } });
+  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'What does your skin need?' }), pills, el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
+  const advice = el('p', { className: 'advice' }), count = el('div', { className: 'count', attrs: { 'aria-live': 'polite' } }), grid = el('ul', { className: 'grid' });
+  const choose = (key, label, options) => { const s = el('select', { attrs: { 'aria-label': label }, onchange: () => { pick[key] = s.value; update(); } }, ...options.map(([v, t]) => new Option(t, v, false, v === pick[key]))); return s; };
+  const words = el('input', { type: 'search', value: pick.words, placeholder: 'Search a product or ingredient', attrs: { 'aria-label': 'Search a product or ingredient' }, oninput: () => { pick.words = words.value; list(); } });
+  const selects = { skin: choose('skin', 'Skin type', [['', 'Any skin type'], ...['Oily', 'Dry', 'Combination', 'Normal'].map(s => [s, s + ' skin'])]), step: choose('step', 'Type of product', [['', 'All products'], ...steps.map(s => [s, s === 'Body' ? 'Body care' : s])]),
+    brand: choose('brand', 'Brand', [['', 'All brands'], ...has('brand').sort().map(b => [b, b])]), sort: choose('sort', 'Sort', [['pop', 'Popular first'], ['low', 'Lowest price'], ['high', 'Highest price']]) };
+
+  function update() {
+    pills.replaceChildren(...['', ...concerns].map(c => el('button', { className: 'pill', textContent: c || 'Everything', attrs: { 'aria-pressed': pick.concern === c }, onclick: () => { pick.concern = c; const at = pills.scrollLeft; update(); pills.scrollLeft = at; [...pills.children].find(b => b.textContent === (c || 'Everything')).focus({ preventScroll: true }); } })));
+    fill(); list();
+    const g = shop.guide.find(x => x.concern === pick.concern);
+    advice.textContent = g ? g.text : ''; advice.hidden = !g;
+  }
+  /** What is in stock, most popular first: one for each step, or up to five for a concern. */
+  function fill() {
+    shelf.classList.toggle('night', pick.time === 'Night');
+    switcher.replaceChildren(...['Morning', 'Night'].map(t => el('button', { textContent: t, attrs: { 'aria-pressed': pick.time === t }, onclick: () => { pick.time = t; fill(); [...switcher.children].find(b => b.textContent === t).focus({ preventScroll: true }); } })));
+    const now = shop.products.filter(p => p.left && suits(p) && (p.when === 'Both' || p.when === pick.time)), rank = p => ORDER_OF_USE.indexOf(p.step);
+    const picks = pick.concern ? now.slice(0, 5).sort((a, b) => rank(a) - rank(b)) : ORDER_OF_USE.filter(s => s !== 'Body').map(s => now.find(p => p.step === s)).filter(Boolean);
+    says.textContent = !picks.length ? 'Nothing in stock for this yet' : 'For ' + (pick.concern ? plain(pick.concern) : pick.time === 'Night' ? 'the night' : 'the morning');
+    stand.replaceChildren(...picks.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name + ', ' + naira(p.price) } }, pack(p)))));
+    under.replaceChildren(...picks.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, tabIndex: -1 }, p.step === 'Body' ? 'Body care' : p.step, el('span', { textContent: naira(p.price) })))));
+  }
+  function list() {
+    const by = { pop: () => 0, low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price }[pick.sort], w = pick.words.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = shop.products.filter(p => suits(p) && (!pick.step || p.step === pick.step) && (!pick.brand || p.brand === pick.brand) && w.every(x => (p.name + ' ' + p.ingredients + ' ' + p.step + ' ' + p.concerns).toLowerCase().includes(x))).sort((a, b) => !a.left - !b.left || by(a, b));
+    const filtered = pick.concern || pick.skin || pick.step || pick.brand || w.length;
+    count.replaceChildren(el('span', { textContent: found.length === 1 ? '1 product' : found.length + ' products' }), ...(filtered ? [el('button', { className: 'text', textContent: 'Show everything', onclick: () => { Object.assign(pick, { concern: '', skin: '', step: '', brand: '', words: '' }); words.value = ''; for (const k of ['skin', 'step', 'brand']) selects[k].value = ''; update(); } })] : []));
+    grid.replaceChildren(...(found.length ? found.map(p => el('li', { className: p.left ? '' : 'gone' }, el('a', { className: 'card', href: '#/product/' + p.id }, photo(p), el('h3', { textContent: p.name }), el('div', {}, el('span', { className: 'price', textContent: naira(p.price) + ' ' }), stockTag(p)), el('div', { className: 'small', textContent: p.size + ', ' + plain(p.step === 'Body' ? 'body care' : p.step) }))))
+      : [el('li', { style: 'grid-column:1/-1' }, el('p', { textContent: 'Nothing matches. Remove a choice above' + (shop.whatsapp ? ', or ask us to find it.' : '.') }), waLink('Ask on WhatsApp', 'Hi, I am looking for ' + (pick.words || (pick.concern ? 'something for ' + plain(pick.concern) : 'a product')) + '. Do you have it?', 'other'))]));
+  }
+  update();
+  return [shelf, el('section', { className: 'wrap' }, advice, el('div', { className: 'bar' }, words, selects.skin, selects.step, selects.brand, selects.sort), count, grid)];
+}
+
+// ---------- one product ----------
+/** Photos and the video. The video only loads when it is tapped, to save data. */
+function gallery(p) {
+  const photos = p.photos.length ? p.photos : [''], plays = p.video.startsWith('https://drive.google.com/'), main = el('div'), thumbs = el('div', { className: 'thumbs' });
+  const show = at => {
+    main.replaceChildren(at === 'video' ? el('div', { className: 'pic' }, el('iframe', { src: p.video, title: 'Video of ' + p.name, allow: 'autoplay; fullscreen', allowFullscreen: true })) : photo({ ...p, photos: photos[at] ? [photos[at]] : [] }));
+    thumbs.replaceChildren(...photos.map((u, i) => el('button', { type: 'button', attrs: { 'aria-label': 'Photo ' + (i + 1), 'aria-pressed': at === i }, onclick: () => show(i) }, el('img', { src: u, alt: '' }))),
+      plays ? el('button', { type: 'button', textContent: 'Video', attrs: { 'aria-pressed': at === 'video' }, onclick: () => show('video') }) : '');
+  };
+  show(0);
+  return el('div', {}, main, photos.length > 1 || plays ? thumbs : null,
+    p.photos.length ? null : el('p', { className: 'small', style: 'margin-top:8px', textContent: 'This is a drawing, not the real pack.' + (shop.whatsapp ? ' Ask us for a photo.' : '') }),
+    p.video && !plays ? el('a', { className: 'other wide', href: p.video, target: '_blank', rel: 'noopener', textContent: 'Watch the video' }) : null);
+}
+/** For products that have sold out. */
+function waitForm(p) {
+  if (asked.includes(p.id)) return el('p', { className: 'waitlist', textContent: 'You are on the list. We will message you on WhatsApp when it is back.' });
+  const error = el('p', { className: 'error', attrs: { role: 'alert' } }), go = el('button', { className: 'main wide', textContent: 'Tell me when it is back' });
+  const form = el('form', { className: 'waitlist', onsubmit: async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(form));
+    go.disabled = true; go.textContent = 'Please wait…'; error.textContent = '';
+    try {
+      await api('askRestock', p.id, f.name, f.phone);
+      asked = [p.id, ...asked].slice(0, 50); store.set('asked', asked);
+      me = { ...me, name: f.name, phone: f.phone }; store.set('me', me);
+      form.replaceWith(waitForm(p));
+    } catch (err) {
+      if (err.refresh) { await loadShop(); show(false); note(err.message); return; }
+      error.textContent = err.message; go.disabled = false; go.textContent = 'Tell me when it is back';
+    }
+  } }, el('p', { textContent: 'Want this one? Leave your number and we will send you one WhatsApp message when it is back.' }),
+    el('label', {}, 'Your name', el('input', { className: 'field', name: 'name', required: true, maxLength: 60, autocomplete: 'name', value: me.name || '' })),
+    el('label', {}, 'WhatsApp number', el('input', { className: 'field', name: 'phone', type: 'tel', required: true, maxLength: 20, autocomplete: 'tel', value: me.phone || '' })), error, go);
+  return form;
+}
+function stepper(value, max, change) {
+  const out = el('output', { textContent: value }), b = (t, d, label) => el('button', { type: 'button', textContent: t, attrs: { 'aria-label': label }, onclick: () => { value += d; out.textContent = value; set(); change(value); } });
+  const less = b('−', -1, 'One less'), more = b('+', 1, 'One more');
+  const set = () => { less.disabled = value <= 1; more.disabled = value >= max; };
+  set();
+  return el('div', { className: 'step' }, less, out, more);
+}
+const AVOID = { Pregnant: 'you are pregnant, trying for a baby or breastfeeding', Sensitive: 'your skin is sensitive or irritated', 'Bee Products': 'you are allergic to honey, propolis or bee stings' };
+function productPage(id) {
+  const p = find(id);
+  if (!p && !fresh && !failed) return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Opening…' }))]; // This phone's saved copy may be old
+  if (!p) return messagePage('This product is no longer for sale', 'See what else is in stock.', el('a', { className: 'main', href: '#/', textContent: 'See all products' }));
+  const room = p.left - (bag[id] || 0); let qty = 1;
+  const add = el('button', { className: 'main', textContent: 'Add to bag', onclick: () => { bag[id] = (bag[id] || 0) + qty; saveBag(); note('Added to your bag. ', el('a', { href: '#/bag', textContent: 'Go to bag' })); show(false); } });
+  const spec = [['Size', p.size], ['Use it', { Morning: 'In the morning', Night: 'At night' }[p.when] || 'Morning and night'], ['Skin type', p.skin.includes('All') ? 'All skin types' : p.skin.join(', ')], ['Good for', p.concerns.join(', ')], ['Key ingredients', p.ingredients],
+    ['Lasts about', p.lasts ? (p.lasts < 60 ? Math.round(p.lasts / 7) + ' weeks' : Math.round(p.lasts / 30) + ' months') : ''], ['Expires', p.left ? p.expiry : ''], ['NAFDAC number', p.nafdac]].filter(s => s[1]);
+  const avoid = p.avoid.map(a => AVOID[a] || a);
+  return [el('div', { className: 'wrap' }, el('a', { className: 'back', href: '#/', textContent: 'Back to all products' }), el('div', { className: 'item' }, gallery(p),
+    el('div', {}, el('h1', { tabIndex: -1, textContent: p.name }), el('p', { className: 'price', textContent: naira(p.price) }), stockTag(p), p.about && p.left ? el('p', { textContent: p.about }) : null,
+      !p.left ? null : room > 0 ? el('div', { className: 'buy' }, stepper(1, room, v => { qty = v; }), add) : el('p', { className: 'tag warn', style: 'margin-top:12px', textContent: p.left < 10 ? 'All we have left is already in your bag.' : 'You have the most we can sell in one order.' }),
+      bag[id] ? el('a', { className: 'main wide', href: '#/bag', textContent: 'Go to bag' }) : null, p.left ? null : waitForm(p),
+      p.strong || avoid.length ? el('div', { className: 'careful' }, p.strong ? el('p', { textContent: 'This is a strong product. Start slowly, and wear sunscreen every morning.' }) : null, avoid.length ? el('p', { textContent: 'Ask a doctor before using it if ' + avoid.join(', or if ') + '.' }) : null) : null,
+      p.how ? el('div', { className: 'how' }, el('h2', { textContent: 'How to use it' }), el('p', { textContent: p.how })) : null,
+      el('dl', {}, ...spec.flatMap(([a, b]) => [el('dt', { textContent: a }), el('dd', { textContent: b })])),
+      waLink('Ask about this product', 'Hi, I have a question about ' + p.name + ' (' + p.id + ').'))))];
+}
+/** Simple safety notes about what is in the bag together. */
+function bagAdvice() {
+  const items = Object.keys(bag).map(find).filter(Boolean), strong = items.filter(p => p.strong && p.step !== 'Body');
+  return [strong.length > 1 ? 'You have ' + strong.length + ' strong products: ' + strong.map(p => p.name).join(', ') + '. Do not start them together. Use one for a few weeks first, and never both on the same night.' : '',
+    strong.length && !items.some(p => p.step === 'Sunscreen') ? 'Strong products make skin burn more easily in the sun. If you do not have a sunscreen yet, add one.' : ''].filter(Boolean);
+}
+
+// ---------- bag and checkout ----------
+function saveBag() { store.set('bag', bag); drawBagCount(); }
+function drawBagCount() { const n = Object.values(bag).reduce((a, b) => a + b, 0); $('bagLink').textContent = n ? 'Bag (' + n + ')' : 'Bag'; }
+/** Drops anything that has sold out, and says so. */
+function tidyBag() {
+  const lost = [];
+  for (const id of Object.keys(bag)) {
+    const p = find(id);
+    if (!p || !p.left) { lost.push(p ? p.name + ' has sold out, so we took it out.' : 'Something in your bag is no longer for sale, so we took it out.'); delete bag[id]; }
+    else if (bag[id] > p.left) { lost.push('Only ' + p.left + ' left of ' + p.name + '.'); bag[id] = p.left; }
+  }
+  if (lost.length) saveBag();
+  return lost;
+}
+function bagPage() {
+  const lost = tidyBag(), ids = Object.keys(bag);
+  if (!ids.length) return messagePage('Your bag is empty', lost.join(' ') || 'Add products you like and they will wait for you here.', el('a', { className: 'main', href: '#/', textContent: 'See all products' }));
+  const sub = () => Object.keys(bag).reduce((t, id) => t + find(id).price * bag[id], 0);
+  const sums = el('div'), error = el('p', { className: 'error', textContent: bagError || lost.join(' '), attrs: { role: 'alert' } });
+  bagError = '';
+  const input = (name, extra) => el('input', { className: 'field', name, required: true, value: me[name] || '', ...extra });
+  const area = el('select', { className: 'field', name: 'area', required: true, onchange: sum }, new Option('Choose your area', ''), ...shop.areas.map(a => new Option(a.name + ' (' + (a.fee ? naira(a.fee) : 'free') + ')', a.name, false, a.name === me.area)));
+  const address = el('textarea', { className: 'field', name: 'address', rows: 2, maxLength: 250, value: me.address || '', attrs: { autocomplete: 'street-address' } }), addressLabel = el('label', {}, 'Delivery address and nearest landmark', address);
+  const place = el('button', { className: 'main wide', textContent: 'Place order' });
+  const fee = () => shop.areas.find(a => a.name === area.value);
+  function sum() {
+    const a = fee(), pickup = area.value === 'Store Pickup';
+    addressLabel.hidden = pickup; address.required = !pickup;
+    sums.replaceChildren(el('div', { className: 'sum' }, 'Products', el('span', { textContent: naira(sub()) })), el('div', { className: 'sum' }, a && a.time ? 'Delivery, ' + a.time.toLowerCase() : 'Delivery', el('span', { textContent: a ? (a.fee ? naira(a.fee) : 'Free') : 'Choose your area' })),
+      el('div', { className: 'sum total' }, 'Total', el('span', { textContent: naira(sub() + (a ? a.fee : 0)) })));
+  }
+  const form = el('form', { oninput: () => { me = Object.fromEntries(new FormData(form)); store.set('me', me); }, onsubmit: async e => {
+    e.preventDefault();
+    me = Object.fromEntries(new FormData(form)); store.set('me', me);
+    const body = { ...me, items: Object.keys(bag).map(id => ({ id, qty: bag[id] })), total: sub() + fee().fee };
+    // The same order keeps the same key, so trying again on a bad network never makes two orders
+    if (sending.body !== JSON.stringify(body)) sending = { body: JSON.stringify(body), key: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) };
+    place.disabled = true; place.textContent = 'Placing your order…'; error.textContent = '';
+    try {
+      order = await api('placeOrder', { ...body, key: sending.key });
+      remember(order.id, me.phone); bag = {}; saveBag(); sending = { body: '', key: '' };
+      location.hash = '#/order/' + order.id;
+      loadShop();
+    } catch (err) {
+      if (err.refresh) { await loadShop(); bagError = err.message; if (location.hash === '#/bag') { show(false); document.querySelector('.error')?.scrollIntoView({ block: 'center' }); } return; }
+      error.textContent = err.message; place.disabled = false; place.textContent = 'Place order';
+    }
+  } }, el('label', {}, 'Your name', input('name', { maxLength: 60, autocomplete: 'name' })), el('label', {}, 'Phone number, the one you use on WhatsApp', input('phone', { type: 'tel', maxLength: 20, autocomplete: 'tel', placeholder: '0803 123 4567' })),
+    el('label', {}, 'Delivery area', area), addressLabel, el('div', { style: 'margin-top:22px' }, sums), error, place,
+    el('p', { className: 'small', style: 'margin-top:12px', textContent: 'You pay by bank transfer. We show the account details next and keep your order for ' + shop.holdMinutes + ' minutes.' }));
+  sum();
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Your bag' }),
+    ...ids.map(id => { const p = find(id), price = el('span', { className: 'price', textContent: naira(p.price * bag[id]) });
+      return el('div', { className: 'line' }, photo(p), el('div', {}, el('a', { href: '#/product/' + id, textContent: p.name }), el('div', {}, stepper(bag[id], p.left, v => { bag[id] = v; saveBag(); price.textContent = naira(p.price * v); sum(); }))),
+        el('div', { style: 'text-align:right' }, price, el('br'), el('button', { type: 'button', className: 'text', textContent: 'Remove', attrs: { 'aria-label': 'Remove ' + p.name }, onclick: () => { delete bag[id]; saveBag(); show(false); } }))); }),
+    el('div', { className: 'careful', hidden: !bagAdvice().length }, ...bagAdvice().map(t => el('p', { textContent: t }))),
+    el('p', { style: 'padding:14px 0' }, el('a', { href: '#/', textContent: 'Add another product' })), el('h2', { textContent: 'Where should we send it?' }), form)];
+}
+let bagError = '';
+
+// ---------- order ----------
+function remember(id, phone) { orders = [{ id, phone }, ...orders.filter(o => o.id !== id)].slice(0, 5); store.set('orders', orders); }
+function orderPage(id) {
+  const saved = orders.find(o => o.id === id);
+  if (!saved) { location.replace('#/track/' + encodeURIComponent(id || '')); return []; }
+  const box = el('div', { className: 'wrap narrow page' }), error = el('p', { className: 'error', attrs: { role: 'alert' } });
+  const refresh = async () => { try { order = await api('trackOrder', id, saved.phone); draw(); } catch (e) { if (order && order.id === id) error.textContent = e.message; else box.replaceChildren(el('h1', { tabIndex: -1, textContent: 'We could not open your order' }), el('p', { className: 'error', textContent: e.message }), el('button', { className: 'main wide', textContent: 'Try again', onclick: refresh })); } };
+  orderPage.refresh = refresh;
+  async function claim(button, receipt) {
+    const label = button.firstChild.textContent;
+    button.firstChild.textContent = 'Please wait…'; button.disabled = true; error.textContent = '';
+    try { order = await api('claimPaid', id, saved.phone, ...(receipt ? [receipt] : [])); draw(); note(receipt ? 'Receipt sent' : 'Thank you. We are checking our bank.'); }
+    catch (e) { error.textContent = e.message; button.firstChild.textContent = label; button.disabled = false; }
+  }
+  function draw() {
+    const o = order, waiting = o.payment === 'Pending' || o.payment === 'Expired', paid = o.payment === 'Paid', at = ['Not Started', 'Packed', 'With Rider', 'Delivered'].indexOf(o.delivery), pickup = o.area === 'Store Pickup';
+    const title = paid ? (at === 3 ? (pickup ? 'Collected. Enjoy your skincare' : 'Delivered. Enjoy your skincare') : at === 2 ? 'Your order is on the way' : at === 1 ? (pickup ? 'Ready for pickup' : 'Your order is packed') : 'Payment confirmed')
+      : o.payment === 'Expired' ? (o.saysPaid ? 'We are checking your payment' : 'This order has expired') : o.payment === 'Pending' ? (o.saysPaid ? 'We are checking your payment' : 'Pay to confirm your order') : 'This order was ' + o.payment.toLowerCase();
+    document.title = title + ', ' + shop.name;
+    const receipt = el('input', { type: 'file', accept: 'image/*', attrs: { 'aria-label': 'Add a picture of your receipt' }, onchange: async () => {
+      if (!receipt.files[0]) return;
+      try { const pic = await shrink(receipt.files[0]); claim(receipt.parentNode, pic.split(',')[1]); } catch (e) { error.textContent = 'That picture could not be opened. Try a screenshot.'; }
+    } });
+    const paidButton = el('button', { className: 'main wide', textContent: 'I have paid', onclick: () => claim(paidButton) });
+    const copy = (text, what) => el('button', { type: 'button', textContent: 'Copy', attrs: { 'aria-label': 'Copy ' + what }, onclick: async () => { try { await navigator.clipboard.writeText(text); note(what[0].toUpperCase() + what.slice(1) + ' copied'); } catch (e) { note('Press and hold the number to copy it'); } } });
+    const steps = [['Order placed', o.id], [paid ? 'Payment confirmed' : 'Payment', paid ? naira(o.total) : o.saysPaid ? 'We are checking our bank' : ''], [pickup ? 'Ready for pickup' : 'Packed', ''], ...(pickup ? [] : [['With the rider', at >= 2 ? o.rider : '']]), [pickup ? 'Collected' : 'Delivered', '']];
+    const done = !paid ? 1 : pickup ? [2, 3, 3, 4][Math.max(at, 0)] : 2 + Math.max(at, 0);
+    box.replaceChildren(...[el('h1', { tabIndex: -1, textContent: title }),
+      o.notReceived && o.payment === 'Pending' ? el('p', { className: 'error', textContent: 'Your transfer has not reached us yet. Check that it went through, then tap I have paid again.' }) : null,
+      waiting && o.saysPaid ? el('p', { style: 'margin-top:12px', textContent: 'We confirm as soon as we see your transfer. Your order is safe while we check.' }) : null,
+      o.payment === 'Pending' && !o.saysPaid ? el('p', { style: 'margin-top:12px', textContent: 'We are keeping your order until ' + o.until + '.' }) : null,
+      o.payment === 'Expired' && !o.saysPaid ? el('p', { style: 'margin-top:12px', textContent: 'We did not see a payment in time, so the products are back on sale. If you already paid, tell us below.' }) : null,
+      o.payment === 'Pending' && !o.saysPaid ? el('div', { className: 'bank' }, el('div', { className: 'amount' }, 'Transfer exactly', el('strong', { textContent: naira(o.total) })),
+        o.bank ? el('div', { className: 'row' }, el('div', {}, o.bank.bank, el('strong', { textContent: o.bank.number }), o.bank.name), copy(o.bank.number, 'account number')) : el('p', { textContent: 'We will send you the account details.' })) : null,
+      waiting && !o.saysPaid ? paidButton : null,
+      waiting && !o.hasReceipt ? el('label', { className: 'other wide file' }, el('span', { textContent: o.saysPaid ? 'Add your receipt' : 'I have paid, add my receipt' }), receipt) : null,
+      waiting && o.hasReceipt ? el('p', { className: 'tag good', style: 'margin-top:14px', textContent: 'We have your receipt.' }) : null,
+      error, el('ol', { className: 'steps' }, ...steps.map(([t, s], i) => el('li', { className: i < done ? 'done' : '' }, t, s ? el('span', { textContent: s }) : null))),
+      el('dl', {}, el('dt', { textContent: 'Products' }), el('dd', { textContent: o.items }), el('dt', { textContent: 'Delivery' }), el('dd', { textContent: o.area + ', ' + (o.fee ? naira(o.fee) : 'free') }), el('dt', { textContent: 'Total' }), el('dd', { textContent: naira(o.total) })),
+      waLink('Get updates on WhatsApp', 'Hi, please send me updates for order ' + o.id + '.'),
+      el('button', { className: 'text', textContent: 'Check for news', onclick: async e => { e.target.textContent = 'Checking…'; await refresh(); } }),
+      el('p', { className: 'small', textContent: 'To open this order on another phone, use Track with ' + o.id + ' and your phone number.' })].filter(Boolean));
+  }
+  if (order && order.id === id) draw(); else { box.append(el('h1', { tabIndex: -1, textContent: 'Opening your order…' })); refresh(); }
+  return [box];
+}
+/** Makes phone photos small enough to upload quickly, and always JPEG. */
+async function shrink(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height)), c = el('canvas', { width: Math.round(img.width * scale), height: Math.round(img.height * scale) }), x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+// ---------- track and questions ----------
+function trackPage(wanted) {
+  const error = el('p', { className: 'error', attrs: { role: 'alert' } }), go = el('button', { className: 'main wide', textContent: 'Track order' });
+  const form = el('form', { onsubmit: async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(form));
+    go.disabled = true; go.textContent = 'Looking…'; error.textContent = '';
+    try { order = await api('trackOrder', f.id, f.phone); remember(order.id, f.phone); location.hash = '#/order/' + order.id; }
+    catch (err) { error.textContent = err.message; go.disabled = false; go.textContent = 'Track order'; }
+  } }, el('label', {}, 'Order number', el('input', { className: 'field', name: 'id', value: wanted || '', required: true, maxLength: 30, placeholder: 'GH-261226-143005', autocapitalize: 'characters', autocomplete: 'off' })), el('label', {}, 'Phone number on the order', el('input', { className: 'field', name: 'phone', type: 'tel', required: true, maxLength: 20, value: me.phone || '' })), error, go);
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Track your order' }),
+    ...(orders.length ? [el('h2', { textContent: 'On this phone' }), ...orders.map(o => el('div', { className: 'mine' }, el('a', { href: '#/order/' + o.id, textContent: o.id }), el('button', { className: 'text', style: 'padding:0;min-height:0', textContent: 'Remove', attrs: { 'aria-label': 'Remove ' + o.id + ' from this phone' }, onclick: () => { orders = orders.filter(x => x.id !== o.id); store.set('orders', orders); show(false); } }))), el('h2', { textContent: 'Find another order' })] : []), form)];
+}
+function questionsPage() {
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Questions' }), el('div', { style: 'margin:18px 0' }, ...shop.questions.map(f => el('details', {}, el('summary', { textContent: f.q }), el('p', { textContent: f.a })))),
+    el('h2', { textContent: 'Delivery' }), el('dl', {}, ...shop.areas.flatMap(a => [el('dt', { textContent: a.name }), el('dd', { textContent: (a.fee ? naira(a.fee) : 'Free') + (a.time ? ', ' + a.time.toLowerCase() : '') })])),
+    waLink('Ask something else', 'Hi, I have a question.'))];
+}
+function messagePage(title, text, action) { return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: title }), el('p', { style: 'margin:14px 0 22px', textContent: text }), action)]; }
+
+// ---------- moving between pages ----------
+function show(moved = true) {
+  const [, page, id] = location.hash.split('/');
+  if (!shop) { $('view').replaceChildren(...messagePage('The shop did not open', failed, el('button', { className: 'main', textContent: 'Try again', onclick: start }))); return; }
+  $('shopName').textContent = shop.name; drawBagCount();
+  $('foot').replaceChildren(shop.name + '. We suggest products, but we do not diagnose. See a doctor about a skin problem that worries you. ', waLink('Message us on WhatsApp', 'Hi', '') || '');
+  const pages = { product: () => productPage(decodeURIComponent(id || '')), bag: bagPage, order: () => orderPage(id), track: () => trackPage(decodeURIComponent(id || '')), questions: questionsPage };
+  $('view').replaceChildren(...(pages[page] || shopPage)());
+  document.querySelectorAll('.top nav a').forEach(a => a.hash === '#/' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const h = document.querySelector('h1');
+  document.title = (page && h ? h.textContent + ', ' : '') + shop.name;
+  if (moved) { $('note').hidden = true; scrollTo(0, 0); if (h) h.focus({ preventScroll: true }); }
+}
+let listAt = 0;
+addEventListener('hashchange', e => {
+  const was = (e.oldURL.split('#')[1] || '/'), now = location.hash.slice(1) || '/';
+  if (was === '/' && now !== '/') listAt = lastScroll;
+  show();
+  if (now === '/' && was.startsWith('/product')) scrollTo(0, listAt); // Back to where they were in the list
+});
+let lastScroll = 0;
+addEventListener('scroll', () => { if ((location.hash.slice(1) || '/') === '/') lastScroll = scrollY; }, { passive: true });
+// People leave to use their bank app, so look for news when they come back
+document.addEventListener('visibilitychange', () => { if (!document.hidden && location.hash.startsWith('#/order/') && orderPage.refresh) orderPage.refresh(); });
+
+async function start() {
+  if (shop) show(); // Last visit's products appears at once, then updates
+  const before = JSON.stringify(shop);
+  await loadShop();
+  const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (!shop || /^#\/product\//.test(location.hash) && !document.querySelector('.item') || (JSON.stringify(shop) !== before && !typing && !location.hash.startsWith('#/order/'))) show(false);
+}
+start();
+</script>
+</body>
+</html>
