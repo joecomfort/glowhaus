@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#A9DAD3">
+<meta name="robots" content="noindex">
+<title>Shop Manager</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23123B3A'/><path d='M42 14h16v18H42z' fill='%23A9DAD3'/><rect x='28' y='34' width='44' height='52' rx='10' fill='%23FFD24A'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#123B3A;--soft:#4C6665;--tile:#D5EEEA;--wall:#A9DAD3;--grout:#C4E7E2;--sun:#FFD24A;--line:#CFE0DE;--good:#17663F;--warn:#8A4B00;--bad:#A3212B;--head:Gabarito,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:32px;letter-spacing:-.01em}h1:focus{outline:none}
+h2{font-size:21px;margin:30px 0 4px}
+h3{font-size:18px;font-weight:700}
+p{margin:0}a{color:var(--ink)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+main{padding-bottom:110px}
+.top{position:sticky;top:0;z-index:5;background:var(--wall)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px}
+.top b{font:700 20px/1.1 var(--head)}
+.top button{border:1.5px solid var(--ink);background:none;border-radius:99px;min-height:44px;padding:6px 16px;font-weight:600}
+.page{padding-top:22px}
+.small{font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.state{font-weight:600}
+.entry{padding:18px 0;border-bottom:1px solid var(--line);scroll-margin-top:70px}
+.first{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.money{font-weight:700;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;flex:1 1 130px;text-align:center;border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:99px;min-height:48px;padding:9px 18px;font-weight:600;text-decoration:none}
+.main{background:var(--ink);color:#fff}
+.text{background:none;border:0;text-decoration:underline;padding:10px 0;min-height:44px}
+.pack{background:var(--tile);border-radius:8px;padding:10px 14px;margin-top:10px;list-style:none}
+.pack li+li{margin-top:8px;padding-top:8px;border-top:1px solid #b9dcd7}
+.pack strong{display:block}
+.product{display:grid;grid-template-columns:64px 1fr;gap:14px}
+.pic{background:var(--tile);border-radius:8px;height:76px;overflow:hidden;display:grid;place-items:end center}
+.pic svg{height:68px;width:100%}.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.lots{list-style:none;margin:10px 0 0;padding:0}
+.lots li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:4px 0}
+.lots span{flex:1;min-width:0;overflow-wrap:anywhere}
+.lots button{background:none;border:0;text-decoration:underline;min-height:44px;padding:6px 0 6px 12px}
+.panel{background:var(--tile);border-radius:12px;padding:16px;margin-top:12px}
+.careful{border-left:5px solid var(--sun);padding:4px 0 4px 14px;margin:16px 0}
+.careful p+p{margin-top:8px}
+label,legend{display:block;margin-top:16px;font-weight:600;font-size:15px}
+.panel label:first-child{margin-top:0}
+.hint{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.field{display:block;width:100%;margin-top:5px;padding:11px 12px;min-height:50px;border:1.5px solid #7d9896;border-radius:8px;background:#fff;font-weight:400;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.date{display:grid;grid-template-columns:1.3fr 1fr 1.2fr;gap:8px}
+fieldset{border:0;margin:16px 0 0;padding:0;min-width:0}legend{margin:0;padding:0}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.picks label{margin:0;position:relative;font-weight:600}
+.picks input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.picks span{display:flex;align-items:center;min-height:44px;padding:7px 15px;border:1.5px solid var(--ink);border-radius:99px;background:#fff}
+.picks input:checked+span{background:var(--sun)}
+.picks input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.tick{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600}
+.tick input{width:22px;height:22px;accent-color:var(--ink);margin:0;flex:none}
+.error{color:var(--bad);font-weight:600;margin-top:12px}.error:empty{display:none}
+.file{position:relative;overflow:hidden;margin-top:10px}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.photos:empty{display:none}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--tile);display:block}
+.photos button,.photos span{display:grid;place-items:center;width:100%;min-height:44px;background:none;border:0;font-size:13px;padding:2px}
+.photos button{text-decoration:underline}
+video{width:100%;max-height:260px;border-radius:8px;background:#000;margin-top:10px;display:block}
+
+/* the expiry shelf: soonest on the left */
+.shelf{background-color:var(--wall);background-image:linear-gradient(var(--grout) 2px,transparent 2px),linear-gradient(90deg,var(--grout) 2px,transparent 2px);background-size:56px 56px;padding:22px 0 20px}
+.shelf p{margin-top:8px;max-width:50ch}
+.rail{overflow-x:auto;margin-top:18px}
+.zones{display:flex;min-width:100%;width:max-content;list-style:none;margin:0;padding:0}
+.zone{flex:1 0 auto;border-left:2px solid var(--ink);padding-left:10px}
+.zone:first-child{margin-left:max(16px,calc((100vw - 680px)/2 + 16px))}
+.zone h2{font-size:15px;margin:0 12px 10px 0;white-space:nowrap}
+.packs{display:flex;align-items:flex-end;gap:4px;min-height:128px;padding-right:12px}
+.packs button{border:0;background:none;padding:0;width:74px;display:block}
+.packs svg{display:block;width:100%;height:auto}
+.zone:after{content:"";display:block;height:12px;background:#fff;margin-left:-10px;box-shadow:0 8px 0 rgba(18,59,58,.18)}
+.counts{display:flex;gap:4px;padding:16px 12px 0 0}
+.counts span{width:74px;text-align:center;font-size:13px;font-weight:600;line-height:1.25}
+
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:10px 0 0}
+.figures div{border-top:2px solid var(--ink);padding:10px 0 16px}
+.figures dt{font-size:14px;color:var(--soft)}.figures dd{margin:0;font:700 25px/1.2 var(--head);font-variant-numeric:tabular-nums}
+.todo{list-style:none;margin:8px 0 0;padding:0}
+.todo a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none}
+.todo a span:first-child{text-decoration:underline}
+
+.tabs{position:fixed;inset:auto 0 0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs div{max-width:680px;margin:auto;display:flex;gap:4px}
+.tabs a{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:99px;text-decoration:none;font-weight:600;font-size:15px}
+.tabs a[aria-current=page]{background:var(--sun)}
+.tabs i{font-style:normal;font-size:13px;background:var(--ink);color:#fff;border-radius:99px;min-width:21px;padding:1px 6px;text-align:center}
+#login{max-width:400px;margin:0 auto;padding:14vh 16px 0}
+#note{position:fixed;left:16px;right:16px;top:66px;max-width:480px;margin:auto;pointer-events:none;box-shadow:0 0 0 3px #fff;background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;z-index:9}
+#note.wrong{background:var(--bad)}
+@media(max-width:380px){.tabs a{font-size:14px;gap:4px}.packs button,.counts span{width:66px}}
+</style>
+</head>
+<body>
+<section id="login">
+  <h1>Shop Manager</h1>
+  <p style="margin-top:8px">Orders, stock and expiry dates for your shop.</p>
+  <form id="pinForm">
+    <label>PIN<span class="hint">In your Google Sheet: GlowHaus menu, Show my links and PIN</span><input class="field" id="pin" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <p id="pinError" class="error" role="alert"></p>
+    <div class="row"><button class="btn main">Open my shop</button></div>
+  </form>
+</section>
+<div id="app" hidden>
+  <header class="top"><div class="wrap"><b id="shopName"></b><button id="refresh">Refresh</button></div></header>
+  <main id="view"></main>
+  <nav class="tabs" aria-label="Sections"><div id="tabs"></div></nav>
+</div>
+<div id="note" role="status" hidden></div>
+
+<script>
+// The web app address of the Apps Script behind this shop. It must end in /exec.
+const API_URL = location.hostname === 'localhost' ? '/api' : 'https://script.google.com/macros/s/AKfycbw1pSH9u19Slr9zLF5n4LOKW3S5B736qFnP6pBMKXiSh4M82wGBD6pX7_DrLHPj4x1Nmg/exec';
+
+const $ = id => document.getElementById(id);
+const naira = n => '₦' + Number(n || 0).toLocaleString('en-NG');
+const el = (tag, props = {}, ...kids) => {
+  const { attrs, ...rest } = props, e = Object.assign(document.createElement(tag), rest);
+  for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+  e.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== ''));
+  return e;
+};
+const p = (text, className = '') => el('p', { className, textContent: text });
+const count = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+let pin = '', data = null, noteTimer, search = '', filter = 'All';
+try { pin = localStorage.getItem('glow_pin') || ''; } catch (e) { /* private browsing */ }
+const remember = v => { try { v ? localStorage.setItem('glow_pin', v) : localStorage.removeItem('glow_pin'); } catch (e) { /* private browsing */ } };
+
+async function api(action, ...args) {
+  let res;
+  try {
+    // Plain text avoids a browser check that Apps Script cannot answer
+    res = await fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pin, action, args }) });
+    res = await res.json();
+  } catch (e) { throw new Error('The shop did not answer. Check your network and try again.'); }
+  if (!res.ok) throw new Error(res.error);
+  return res.result;
+}
+function note(text, wrong) {
+  clearTimeout(noteTimer);
+  $('note').textContent = text; $('note').className = wrong ? 'wrong' : ''; $('note').hidden = false;
+  noteTimer = setTimeout(() => { $('note').hidden = true; }, wrong || text.length > 60 ? 9000 : 3500);
+}
+/** Runs one action, stops the button being tapped twice, then shows the page again. */
+async function act(button, done, action, ...args) {
+  const label = button.textContent;
+  button.disabled = true; button.textContent = 'Please wait…';
+  try { data = await api(action, ...args); note(data.say || done, !!data.say); return true; }
+  catch (e) { note(e.message, true); return false; }
+  finally { button.disabled = false; button.textContent = label; }
+}
+const button = (text, onclick, main) => el('button', { type: 'button', className: 'btn' + (main ? ' main' : ''), textContent: text, onclick });
+const doIt = (text, done, main, ...call) => button(text, async e => { if (await act(e.currentTarget, done, ...call)) show(); }, main);
+const whatsapp = (label, phone, text) => el('a', { className: 'btn', href: 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener', textContent: label });
+/** Swaps the buttons for a question, so nothing important happens on one tap. */
+function ask(row, question, yes, done, ...call) {
+  const box = el('div', { className: 'panel' }, p(question), el('div', { className: 'row' }, button('Go back', () => { box.remove(); row.hidden = false; row.querySelector('button').focus(); }), doIt(yes, done, true, ...call)));
+  row.hidden = true; row.after(box); box.querySelector('.main').focus();
+}
+
+// ---------- log in ----------
+async function open() {
+  data = await api('load'); remember(pin);
+  $('login').hidden = true; $('app').hidden = false;
+  show();
+}
+$('pinForm').onsubmit = async e => {
+  e.preventDefault();
+  const b = e.target.querySelector('button');
+  pin = $('pin').value.trim(); $('pinError').textContent = ''; b.disabled = true; b.textContent = 'Opening…';
+  try { await open(); $('pin').value = ''; } catch (err) { $('pinError').textContent = err.message; }
+  b.disabled = false; b.textContent = 'Open my shop';
+};
+$('refresh').onclick = async e => { if (await act(e.currentTarget, 'Up to date', 'load')) show(); };
+
+// ---------- drawings of the packs, the same as in the shop ----------
+const PACKS = {
+  Cleanser: ['M62 26h34v9H62zM74 35h12v17H74z', 'M42 64q0-12 12-12h52q12 0 12 12v124q0 12-12 12H54q-12 0-12-12z', 42, 76, 110],
+  Toner: ['M62 24h36v34H62z', 'M46 74q0-16 16-16h36q16 0 16 16v114q0 12-12 12H58q-12 0-12-12z', 46, 68, 118],
+  Serum: ['M65 62q0-18 15-18t15 18v10H65zM58 70h44v22H58z', 'M44 112q0-20 20-20h32q20 0 20 20v76q0 12-12 12H56q-12 0-12-12z', 44, 72, 134],
+  Treatment: ['M58 172h44v28H58z', 'M42 52h76l-12 120H54z', 48, 60, 98],
+  Moisturiser: ['M34 110h92v30H34z', 'M38 140h84v44q0 16-16 16H54q-16 0-16-16z', 38, 84, 160],
+  Sunscreen: ['M56 168h48v32H56z', 'M44 58q0-6 6-6h60q6 0 6 6l-9 110H53z', 48, 62, 98],
+  Body: ['M58 14h40v9H58zM74 23h12v15H74z', 'M36 52q0-14 14-14h60q14 0 14 14v134q0 14-14 14H50q-14 0-14-14z', 36, 88, 104],
+};
+const PAINT = ['#FFFFFF', '#F7B7A3', '#FFD24A', '#C9B8E8', '#8CC5E8', '#F3E3B3', '#9ED6A5'];
+function pack(x) {
+  const [cap, bottle, , width, y] = PACKS[x.step] || PACKS.Cleanser, brand = x.brand || 'Pack';
+  const colour = PAINT[Math.max(data.brands.indexOf(x.brand), 0) % PAINT.length];
+  const lines = brand.split(' ').reduce((out, w) => { const last = out[out.length - 1]; if (last && (last + ' ' + w).length <= 9) out[out.length - 1] = last + ' ' + w; else out.push(w); return out; }, []);
+  const size = Math.min(15, (width - 8) / Math.max(...lines.map(l => l.length)) / .56), ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'), add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.append(e); };
+  svg.setAttribute('viewBox', '30 10 100 191'); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); svg.setAttribute('aria-hidden', 'true');
+  add('path', { d: cap, fill: '#123B3A' });
+  add('path', { d: bottle, fill: colour, stroke: '#123B3A', 'stroke-width': 2 });
+  lines.forEach((l, i) => add('text', { x: 80, y: y + i * (size + 2), 'text-anchor': 'middle', 'font-size': size, 'font-weight': 700, 'font-family': 'Gabarito,system-ui,sans-serif', fill: '#123B3A' }, l));
+  return svg;
+}
+const picture = x => el('div', { className: 'pic' }, x.photos.length ? el('img', { src: x.photos[0], alt: '', loading: 'lazy', onerror() { this.replaceWith(pack(x)); } }) : pack(x));
+const product = id => data.products.find(x => x.id === id);
+
+// ---------- orders ----------
+const open_ = o => o.payment === 'Paid' && !['Delivered', 'Cancelled'].includes(o.delivery);
+const claims = () => data.orders.filter(o => ['Pending', 'Expired'].includes(o.payment) && o.saysPaid);
+function ordersPage() {
+  const o = data.orders, checking = claims(), unpaid = o.filter(x => x.payment === 'Pending' && !x.saysPaid), send = o.filter(open_);
+  const done = o.filter(x => ![...checking, ...unpaid, ...send].includes(x)).slice(0, 20);
+  const group = (title, list) => list.length ? [el('h2', { textContent: title + ' (' + list.length + ')' }), ...list.map(orderEntry)] : [];
+  return [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: 'Orders' }),
+    o.length ? null : p('No orders yet. They appear here as soon as customers order in your shop.'),
+    ...group('Check your bank', checking), ...group('Waiting for payment', unpaid), ...group('Pack and send', send), ...group('Finished', done))];
+}
+function orderEntry(o) {
+  const pickup = o.area === 'Store Pickup';
+  const [state, tone] = o.payment === 'Paid' ? ['Paid. ' + (o.delivery === 'With Rider' ? 'With ' + (o.rider || 'rider') : o.delivery === 'Not Started' ? 'Not packed yet' : o.delivery), 'good']
+    : o.payment === 'Expired' ? [o.saysPaid ? 'Says they paid after the time ran out' : 'Not paid', 'bad']
+    : o.payment === 'Pending' ? [o.saysPaid ? 'Customer says they have paid' : 'Reserved until ' + o.until, 'warn'] : [o.payment, 'bad'];
+  const row = el('div', { className: 'row' });
+  if (!o.sample) {
+    if (['Pending', 'Expired'].includes(o.payment)) {
+      row.append(button('Payment received', () => ask(row, 'Have you seen ' + naira(o.total) + ' from ' + o.name + ' in your bank app? A receipt picture is not enough.', 'Yes, I have seen it', 'Payment confirmed', 'confirmPayment', o.id), true));
+      if (o.payment === 'Pending' && o.saysPaid) row.append(doIt('Not received', 'Reserved for 1 more hour', false, 'notReceived', o.id));
+    }
+    if (open_(o)) {
+      if (o.delivery === 'Not Started') row.append(doIt('Packed', 'Marked as packed', true, 'setDelivery', o.id, 'Packed'));
+      if (o.delivery === 'Packed' && !pickup) row.append(button('Give to rider', () => riderForm(row, o), true));
+      if (o.delivery === 'With Rider' || (o.delivery === 'Packed' && pickup)) row.append(doIt(pickup ? 'Collected' : 'Delivered', 'Order finished', true, 'setDelivery', o.id, 'Delivered'));
+    }
+    row.append(whatsapp('Message customer', o.phone, o.text));
+    if (o.payment === 'Pending' && !o.saysPaid) row.append(button('Cancel order', () => ask(row, 'Cancel this order and put the products back on sale?', 'Yes, cancel it', 'Order cancelled', 'cancelOrder', o.id)));
+    if (open_(o) && o.delivery !== 'With Rider') row.append(button('Cancel and refund', () => ask(row, 'Cancel this paid order? The products go back in stock. You must send ' + naira(o.total) + ' back yourself.', 'Yes, cancel it', 'Order cancelled', 'cancelOrder', o.id)));
+  }
+  return el('article', { className: 'entry' },
+    el('div', { className: 'first' }, el('h3', { textContent: o.name }), el('span', { className: 'money', textContent: naira(o.total) })),
+    p(state, 'state ' + tone),
+    o.pack.length ? el('ul', { className: 'pack', attrs: { 'aria-label': 'What to pack' } }, ...o.pack.map(i => el('li', {}, el('strong', { textContent: i.qty + ' x ' + i.name }),
+      ...i.from.map(b => el('div', { className: 'small', textContent: 'Take ' + (b.qty ? b.qty + ' from ' : 'from ') + 'batch ' + b.number + (b.expiry ? ', expires ' + b.expiry : '') }))))) : p(o.items),
+    el('p', { className: 'small', style: 'margin-top:8px', textContent: (pickup ? 'Store pickup' : o.address + ', ' + o.area) + '. +' + o.phone }),
+    p(o.id + ', ' + o.date + (o.sample ? '. Sample order' : o.test ? '. Your test order' : ''), 'small'),
+    o.receipt ? el('a', { href: o.receipt, target: '_blank', rel: 'noopener', textContent: 'See the receipt' }) : null,
+    row.children.length ? row : null);
+}
+function riderForm(row, o) {
+  const name = el('input', { className: 'field', maxLength: 60, required: true }), phone = el('input', { className: 'field', type: 'tel', maxLength: 20 }), go = el('button', { className: 'btn main', textContent: 'Send with rider' });
+  const form = el('form', { className: 'panel', onsubmit: async e => { e.preventDefault(); if (await act(go, 'On the way', 'setDelivery', o.id, 'With Rider', name.value, phone.value)) show(); } },
+    el('label', {}, 'Rider\'s name', name), el('label', {}, 'Rider\'s phone', phone), el('div', { className: 'row' }, button('Go back', () => { form.remove(); row.hidden = false; }), go));
+  row.hidden = true; row.after(form); name.focus();
+}
+
+// ---------- stock ----------
+const FILTERS = { All: () => true, 'Running low': x => x.stock - x.held > 0 && x.stock - x.held <= x.low, 'Sold out': x => x.stock - x.held <= 0, Hidden: x => !x.show, 'No NAFDAC number': x => !x.nafdac };
+function stockPage() {
+  const list = el('div'), box = el('input', { className: 'field', type: 'search', value: search, placeholder: 'Product, brand or batch number', attrs: { 'aria-label': 'Find a product' }, oninput: () => { search = box.value; draw(); } });
+  const picks = el('fieldset', { attrs: { 'aria-label': 'Show' } }, el('div', { className: 'picks' }, ...Object.keys(FILTERS).map(f => el('label', {}, el('input', { type: 'radio', name: 'filter', checked: f === filter, onchange: () => { filter = f; draw(); } }), el('span', { textContent: f + ' ' + data.products.filter(FILTERS[f]).length })))));
+  const draw = () => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean), found = data.products.filter(x => FILTERS[filter](x) && words.every(w => (x.id + ' ' + x.name + ' ' + x.brand + ' ' + lots(x).map(b => b.number).join(' ')).toLowerCase().includes(w)));
+    list.replaceChildren(...(found.length ? found.map(productEntry) : [el('p', { style: 'margin-top:20px', textContent: 'Nothing matches.' })]));
+  };
+  draw();
+  return [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: 'Stock' }),
+    el('div', { className: 'row' }, el('a', { className: 'btn main', href: '#product/new', textContent: 'Add a product' }), el('a', { className: 'btn', href: '../', target: '_blank', rel: 'noopener', textContent: 'See my shop' })),
+    ...waitingList(), el('div', { style: 'margin-top:20px' }, box), el('div', { style: 'margin-top:10px' }, picks), list)];
+}
+function waitingList() {
+  const groups = Object.values(data.waiting.reduce((g, w) => { (g[w.product] ||= []).push(w); return g; }, {})).sort((a, b) => b[0].back - a[0].back || b.length - a.length);
+  if (!groups.length) return [];
+  return [el('h2', { textContent: 'Waiting for a product (' + data.waiting.length + ')' }), ...groups.map(g => el('article', { className: 'entry' }, el('h3', { textContent: g[0].item }),
+    p(g[0].back ? 'Back in stock. Message them, then tap Done.' : count(g.length, 'person wants', 'people want') + ' this. Still sold out.', 'state ' + (g[0].back ? 'good' : 'warn')),
+    ...(g[0].back ? g.map(w => el('div', {}, el('div', { style: 'margin-top:10px', textContent: w.name }), el('div', { className: 'row', style: 'margin-top:4px' }, whatsapp('Message', w.phone, w.text), doIt('Done', 'Taken off the list', false, 'restockTold', w.id)))) : [])))];
+}
+const lots = x => data.batches.filter(b => b.product === x.id);
+const lotText = b => b.days === null ? 'No expiry date' : b.state === 'Expired' ? (b.days ? 'Expired ' + b.shown : 'Expires today') : 'Expires ' + b.shown + (b.state === 'Stopped' ? ', off sale' : '');
+const lotTone = b => ['Expired', 'Stopped', 'No date'].includes(b.state) ? 'bad' : b.state === 'Good' ? '' : 'warn';
+function productEntry(x) {
+  const free = Math.max(x.stock - x.held, 0);
+  const row = el('div', { className: 'row' }, el('a', { className: 'btn' + (free <= x.low ? ' main' : ''), href: '#delivery/' + x.id, textContent: 'Add delivery' }), button('Price', () => priceForm(row, x)), el('a', { className: 'btn', href: '#product/' + x.id, textContent: 'Edit details' }));
+  return el('article', { className: 'entry' }, el('div', { className: 'product' }, picture(x), el('div', {},
+    el('div', { className: 'first' }, el('h3', { textContent: x.name }), el('span', { className: 'money', textContent: naira(x.price) })),
+    p((free ? free + ' to sell' : 'Sold out') + (x.held ? ', ' + x.held + ' reserved' : '') + (x.show ? '' : '. Hidden from customers'), 'state ' + (!free ? 'bad' : free <= x.low ? 'warn' : 'good')),
+    p(x.id + ', ' + x.size + (x.nafdac ? ', NAFDAC ' + x.nafdac : ''), 'small'))),
+  lots(x).length ? el('ul', { className: 'lots' }, ...lots(x).map(b => { const li = el('li', {}, el('span', {}, el('b', { textContent: b.left + ' in ' + b.number }), el('br'), el('span', { className: 'small ' + lotTone(b), textContent: lotText(b) })), el('button', { type: 'button', textContent: 'Correct', attrs: { 'aria-label': 'Correct batch ' + b.number }, onclick: () => fixForm(li, b) })); return li; })) : null, row);
+}
+function priceForm(row, x) {
+  const price = el('input', { className: 'field', inputMode: 'numeric', value: x.price, required: true }), visible = el('input', { type: 'checkbox', checked: x.show }), go = el('button', { className: 'btn main', textContent: 'Save' });
+  const form = el('form', { className: 'panel', onsubmit: async e => { e.preventDefault(); if (await act(go, 'Saved', 'savePrice', x.id, price.value, visible.checked)) show(); } },
+    el('label', {}, 'Selling price (₦)', x.cost ? el('span', { className: 'hint', textContent: 'It cost you ' + naira(x.cost) }) : null, price), el('label', { className: 'tick' }, visible, 'Show to customers'),
+    el('div', { className: 'row' }, button('Go back', () => { form.remove(); row.hidden = false; }), go));
+  row.hidden = true; row.after(form); price.focus();
+}
+
+// ---------- expiry dates ----------
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Month and year first, because many packs show no day. */
+function datePicker(value) {
+  const [y, m, d] = value ? value.split('-').map(Number) : [], now = new Date().getFullYear(), from = Math.min(now, y || now);
+  const pick = (label, options, chosen) => el('select', { className: 'field', required: label !== 'Day', attrs: { 'aria-label': 'Expiry ' + label.toLowerCase() } }, ...options.map(([v, t]) => new Option(t, v, false, String(v) === String(chosen ?? ''))));
+  const month = pick('Month', [['', 'Month'], ...MONTHS.map((t, i) => [i + 1, t])], m), year = pick('Year', [['', 'Year'], ...Array.from({ length: now + 9 - from }, (_, i) => [from + i, from + i])], y), day = pick('Day', [['', 'No day'], ...Array.from({ length: 31 }, (_, i) => [i + 1, i + 1])], d);
+  return { box: el('fieldset', {}, el('legend', {}, 'Expiry date on the pack', el('span', { className: 'hint', textContent: 'If the pack shows only a month, leave No day.' })), el('div', { className: 'date' }, day, month, year)), read: () => ({ y: year.value, m: month.value, d: day.value }) };
+}
+const REASONS = ['Expired', 'Damaged', 'Used or given away', 'Counted again', 'Corrected a mistake'];
+/** Corrects one batch, or takes it off the shelf when left is given. */
+function fixForm(after, b, left) {
+  if (after.nextElementSibling && after.nextElementSibling.matches('form')) { after.nextElementSibling.remove(); return; }
+  const amount = el('input', { className: 'field', inputMode: 'numeric', value: left ?? b.left, required: true }), why = el('select', { className: 'field' }, new Option('Choose', ''), ...REASONS.map(r => new Option(r, r, false, left === 0 && b.state === 'Expired' && r === 'Expired')));
+  const number = el('input', { className: 'field', value: b.number, maxLength: 40, required: true }), date = datePicker(b.expiry), go = el('button', { className: 'btn main', textContent: 'Save' });
+  const form = el('form', { className: 'panel', onsubmit: async e => { e.preventDefault(); if (await act(go, 'Saved', 'fixBatch', { id: b.id, was: b.left, left: amount.value, reason: why.value, number: number.value, expiry: date.read() })) show(); } },
+    el('label', {}, 'How many are left now?', el('span', { className: 'hint', textContent: 'The system has ' + b.left + ' in batch ' + b.number }), amount), el('label', {}, 'Why did the number change?', why),
+    left === undefined ? el('label', {}, 'Batch number', number) : null, left === undefined ? date.box : null,
+    el('div', { className: 'row' }, button('Go back', () => form.remove()), go));
+  after.after(form); amount.focus();
+}
+const ZONES = [['No date', 'Add a date', 'These have no expiry date, so the shop will not sell them.'], ['Expired', 'Expired', 'Take these off your shelf today. Do not sell or give them away.'], ['Stopped', 'Off sale', ''], ['60 days', 'Under 60 days', 'Still on sale. The shop sends these out first.'], ['90 days', 'Under 90 days', 'Still on sale. A good time to plan an offer.']];
+function expiryPage() {
+  const zones = ZONES.map(([state, title, text]) => ({ state, title, text: state === 'Stopped' ? data.stop + ' days or less to go, so the shop has stopped selling them.' : text, list: data.batches.filter(b => b.state === state) })).filter(z => z.list.length);
+  const all = zones.flatMap(z => z.list), next = data.batches.find(b => b.state === 'Good');
+  const jump = b => { const e = $('batch-' + b.id); e.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); e.querySelector('h3').focus({ preventScroll: true }); };
+  const head = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: all.length ? 'Sell these first' : 'Nothing expires soon' }),
+    p(all.length ? count(all.length, 'batch', 'batches') + ' with ' + count(all.reduce((t, b) => t + b.left, 0), 'product') + '. They cost you ' + naira(all.reduce((t, b) => t + b.left * b.cost, 0)) + '.' : next ? 'The next one is ' + product(next.product)?.name + ', on ' + next.shown + '.' : 'Add a delivery to start tracking dates.')),
+    all.length ? el('div', { className: 'rail', tabIndex: 0, attrs: { role: 'region', 'aria-label': 'Shelf in order of expiry' } }, el('ul', { className: 'zones' }, ...zones.map(z => el('li', { className: 'zone' }, el('h2', { textContent: z.title }),
+      el('div', { className: 'packs' }, ...z.list.map(b => { const x = product(b.product) || {}; return el('button', { type: 'button', onclick: () => jump(b), attrs: { 'aria-label': (x.name || b.product) + ', ' + b.left + ' left, ' + lotText(b) } }, pack(x)); })))))) : null);
+  if (all.length) [...head.querySelectorAll('.zone')].forEach((e, i) => e.append(el('div', { className: 'counts', attrs: { 'aria-hidden': 'true' } }, ...zones[i].list.map(b => el('span', {}, b.left + ' left', el('br'), b.days === null ? 'no date' : b.days <= 0 ? 'expired' : count(b.days, 'day'))))));
+  return [head, el('div', { className: 'wrap' }, ...zones.flatMap(z => [el('h2', { textContent: z.title }), p(z.text, 'small'), ...z.list.map(b => batchEntry(b, z.state))]))];
+}
+function batchEntry(b, state) {
+  const x = product(b.product) || { name: b.product, offer: '' }, row = el('div', { className: 'row' });
+  const off = state === 'Expired' || state === 'Stopped';
+  if (off) row.append(button('Take off the shelf', () => fixForm(row, b, 0), true));
+  else if (state !== 'No date' && x.show) row.append(el('a', { className: 'btn main', href: 'https://wa.me/?text=' + encodeURIComponent(x.offer.replace('{date}', b.shown)), target: '_blank', rel: 'noopener', textContent: 'Share an offer' }));
+  row.append(button('Correct', () => fixForm(row, b)));
+  return el('article', { className: 'entry', id: 'batch-' + b.id }, el('div', { className: 'first' }, el('h3', { tabIndex: -1, textContent: x.name }), el('span', { className: 'money', textContent: b.left + ' left' })),
+    p(lotText(b) + (b.days > 0 ? ', ' + count(b.days, 'day') + ' to go' : ''), 'state ' + lotTone(b)), p('Batch ' + b.number + (b.supplier ? ', from ' + b.supplier : '') + '. Cost ' + naira(b.left * b.cost), 'small'), row);
+}
+
+// ---------- a delivery from a supplier ----------
+const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
+function deliveryPage(id) {
+  const x = product(id), key = newKey();
+  if (!x) return missingPage();
+  const input = (label, hint, props) => { const i = el('input', { className: 'field', ...props }); return [el('label', {}, label, hint ? el('span', { className: 'hint', textContent: hint }) : null, i), i]; };
+  const [l1, number] = input('Batch number', 'Printed near the expiry date, often after LOT or BN. If there is none, write None.', { required: true, maxLength: 40, autocomplete: 'off' });
+  const [l2, qty] = input('How many?', '', { inputMode: 'numeric', required: true }), [l3, cost] = input('Cost for one (₦)', '', { inputMode: 'numeric', required: true, value: x.cost || '' });
+  const [l4, supplier] = input('Supplier (optional)', '', { maxLength: 60 }), date = datePicker(''), go = el('button', { className: 'btn main', textContent: 'Add to stock' });
+  supplier.setAttribute('list', 'suppliers');
+  return [el('form', { className: 'wrap page', onsubmit: async e => { e.preventDefault(); if (await act(go, 'Added to stock', 'addBatch', { key, product: id, number: number.value, qty: qty.value, cost: cost.value, supplier: supplier.value, expiry: date.read() })) { search = x.name; filter = 'All'; location.hash = '#stock'; } } },
+    el('h1', { tabIndex: -1, textContent: 'Add a delivery' }), el('div', { className: 'product', style: 'margin-top:16px' }, picture(x), el('div', {}, el('h3', { textContent: x.name }), p(x.size + ', ' + count(x.stock, 'unit') + ' in stock now', 'small'))),
+    el('p', { style: 'margin-top:14px', textContent: 'Received two different expiry dates? Add each one as its own delivery.' }),
+    l1, date.box, el('div', { className: 'two' }, l2, l3), l4, el('datalist', { id: 'suppliers' }, ...data.suppliers.map(s => new Option(s))), el('div', { className: 'row', style: 'margin-top:22px' }, el('a', { className: 'btn', href: '#stock', textContent: 'Go back' }), go))];
+}
+
+// ---------- add or edit a product ----------
+const MAX_PHOTOS = 4, MB = 1024 * 1024, LASTS = { Cleanser: 60, Toner: 60, Serum: 45, Treatment: 60, Moisturiser: 60, Sunscreen: 35, Body: 30 };
+const AVOID = { Pregnant: 'Pregnant or breastfeeding', Sensitive: 'Sensitive skin', 'Bee Products': 'Allergic to honey or propolis' };
+/** Only a reminder to read the pack. The owner decides. */
+function packHints(text, f) {
+  const has = r => (r.exec(text) || [''])[0], out = [];
+  const pregnant = has(/retin\w*|adapalene|hydroquinone|salicyl\w*|\bbha\b|arbutin/i), strong = has(/retin\w*|adapalene|glycolic\w*|salicylic|lactic|azelaic|\baha\b|\bbha\b/i), bee = has(/propolis|honey|royal jelly|bees?wax|bee venom/i), limited = has(/hydroquinone|mercur\w*|clobetasol|betamethasone/i);
+  if (limited) out.push('This contains ' + limited.toLowerCase() + '. Check NAFDAC\'s rules before you sell it.');
+  if (pregnant && !f.avoid.includes('Pregnant')) out.push('Has ' + pregnant.toLowerCase() + '. Look for a pregnancy warning.');
+  if (strong && !(f.strong && f.avoid.includes('Sensitive'))) out.push('Has ' + strong.toLowerCase() + '. Is it strong, or wrong for sensitive skin?');
+  if (bee && !f.avoid.includes('Bee Products')) out.push('Has ' + bee.toLowerCase() + '. People with a bee allergy should avoid it.');
+  return out;
+}
+function productPage(id) {
+  const x = id === 'new' ? null : product(id), key = newKey();
+  if (id !== 'new' && !x) return missingPage();
+  let photos = x ? x.photos.map(url => ({ url })) : [], video = x && x.video.includes('drive.google.com') ? { url: x.video } : null, lastsTouched = !!x;
+  const field = (name, label, props = {}, hint) => el('label', {}, label, hint ? el('span', { className: 'hint', textContent: hint }) : null, el(props.rows ? 'textarea' : 'input', { className: 'field', name, value: x ? x[name] ?? '' : '', ...props }));
+  const picks = (name, legend, options, chosen, type = 'checkbox', hint) => el('fieldset', { onchange: e => { if (name === 'avoid') tidyAvoid(e.target); hints(); } }, el('legend', {}, legend, hint ? el('span', { className: 'hint', textContent: hint }) : null), el('div', { className: 'picks' }, ...options.map(([v, t]) => el('label', {}, el('input', { type, name, value: v, checked: chosen.includes(v) }), el('span', { textContent: t })))));
+  const same = list => list.map(v => [v, v === 'Body' ? 'Body care' : v]);
+  const shots = el('div', { className: 'photos' }), clip = el('div'), hintBox = el('div', { className: 'careful', attrs: { 'aria-live': 'polite' } }), error = el('p', { className: 'error', attrs: { role: 'alert' } }), go = el('button', { className: 'btn main', textContent: x ? 'Save changes' : 'Add product' });
+  const link = el('input', { className: 'field', type: 'url', placeholder: 'https://', maxLength: 400, value: x && !video ? x.video : '' }), linkBox = el('label', {}, 'Or paste a video link', link);
+  const file = (text, accept, multiple, onpick) => el('label', { className: 'btn file' }, text, el('input', { type: 'file', accept, multiple, onchange: e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) onpick(f); } }));
+  const addPhotos = file('Add photos', 'image/*', true, async files => {
+    const room = MAX_PHOTOS - photos.length;
+    if (files.length > room) note('You can add up to ' + MAX_PHOTOS + ' photos, so we took the first ' + room + '.', true);
+    for (const f of files.slice(0, room)) try { photos.push({ data: await shrink(f) }); drawPhotos(); } catch (e) { note('One photo could not be opened. Try a screenshot of it.', true); }
+  });
+  const addVideo = file('Add a video', 'video/*', false, ([f]) => { video = { file: f, preview: URL.createObjectURL(f) }; drawVideo(); });
+  function drawPhotos() {
+    shots.replaceChildren(...photos.map((s, i) => el('div', {}, el('img', { src: s.url || s.data, alt: 'Photo ' + (i + 1) }), i ? el('button', { type: 'button', textContent: 'Make main', onclick: () => { photos.unshift(photos.splice(i, 1)[0]); drawPhotos(); } }) : el('span', { textContent: 'Main photo' }), el('button', { type: 'button', textContent: 'Remove', onclick: () => { photos.splice(i, 1); drawPhotos(); } }))));
+    addPhotos.hidden = photos.length >= MAX_PHOTOS;
+  }
+  function drawVideo() {
+    addVideo.hidden = linkBox.hidden = !!video;
+    clip.replaceChildren(...(video ? [video.file ? el('video', { src: video.preview, controls: true, muted: true, playsInline: true }) : el('a', { href: video.url, target: '_blank', rel: 'noopener', textContent: 'Watch the video' }), el('button', { type: 'button', className: 'text', style: 'margin-left:14px', textContent: 'Remove video', onclick: () => { if (video.preview) URL.revokeObjectURL(video.preview); video = null; drawVideo(); } })] : []));
+  }
+  const chosen = name => [...form.querySelectorAll('[name="' + name + '"]:checked')].map(i => i.value);
+  const tidyAvoid = t => { if (!t.checked) return; form.querySelectorAll('[name=avoid]').forEach(i => { if (i !== t && (t.value === 'None' || i.value === 'None')) i.checked = false; }); };
+  const hints = () => {
+    const f = form.elements, list = packHints(f.namedItem('name').value + ' ' + f.namedItem('ingredients').value, { avoid: chosen('avoid'), strong: chosen('strong')[0] === 'Yes' });
+    hintBox.hidden = !list.length; hintBox.replaceChildren(...list.map(t => p(t)));
+    if (!lastsTouched && LASTS[chosen('step')[0]]) f.namedItem('lasts').value = LASTS[chosen('step')[0]];
+  };
+  const visible = el('input', { type: 'checkbox', name: 'show', checked: x ? x.show : true });
+  const form = el('form', { className: 'wrap page', noValidate: false, oninput: e => { if (e.target.name === 'lasts') lastsTouched = true; if (['name', 'ingredients'].includes(e.target.name)) hints(); }, onsubmit: save },
+    el('h1', { tabIndex: -1, textContent: x ? 'Edit product' : 'Add a product' }), x ? p(x.id + ', ' + x.name, 'small') : el('p', { style: 'margin-top:8px', textContent: 'Have the pack in your hand. You will add stock and the expiry date next.' }),
+    el('h2', { textContent: 'Photos and video' }), p('Up to 4 photos. Show the front, the ingredients and the NAFDAC number. Without a photo, the shop draws the pack.', 'small'), shots, el('div', { className: 'row' }, addPhotos), clip, el('div', { className: 'row' }, addVideo), linkBox,
+    el('h2', { textContent: 'The pack' }), field('name', 'Product name', { required: true, maxLength: 80 }), el('div', { className: 'two' }, field('brand', 'Brand', { required: true, maxLength: 40 }), field('size', 'Size', { required: true, maxLength: 20, placeholder: '50ml' })),
+    el('datalist', { id: 'brands' }, ...data.brands.map(b => new Option(b))), field('nafdac', 'NAFDAC number', { maxLength: 30, autocomplete: 'off' }, 'Copy it from the pack. Customers see it.'), field('ingredients', 'Key ingredients', { rows: 2, maxLength: 300 }),
+    el('h2', { textContent: 'Who it is for' }), p('The skin quiz uses these answers.', 'small'), picks('step', 'Type of product', same(Object.keys(LASTS)), x ? [x.step] : [], 'radio'), picks('when', 'When to use it', [['Both', 'Morning and night'], ['Morning', 'Morning'], ['Night', 'Night']], [x ? x.when : 'Both'], 'radio'),
+    picks('skin', 'Skin types', same(['Oily', 'Dry', 'Combination', 'Normal']), x ? (x.skin.includes('All') ? ['Oily', 'Dry', 'Combination', 'Normal'] : x.skin) : []), picks('concerns', 'Helps with', same(data.concerns), x ? x.concerns : []),
+    picks('avoid', 'Who should avoid it?', [...Object.entries(AVOID), ['None', 'None of these']], x ? x.avoid : [], 'checkbox', 'Read the warnings on the pack. If you are not sure, choose the group.'), picks('strong', 'Is it a strong product?', [['Yes', 'Yes'], ['No', 'No']], [x ? (x.strong ? 'Yes' : 'No') : ''], 'radio', 'Retinol, exfoliating acids and similar. The quiz never suggests two together.'), hintBox,
+    field('how', 'How to use it', { rows: 2, maxLength: 300 }), field('about', 'Short description', { rows: 2, maxLength: 300 }),
+    el('h2', { textContent: 'Price and reminders' }), el('div', { className: 'two' }, field('cost', 'Cost for one (₦)', { inputMode: 'numeric', required: true }), field('price', 'Selling price (₦)', { inputMode: 'numeric', required: true })),
+    el('div', { className: 'two' }, field('low', 'Tell me when stock is down to', { inputMode: 'numeric', required: true, value: x ? x.low : 3 }), field('lasts', 'Days one pack lasts', { inputMode: 'numeric', required: true })),
+    el('label', { className: 'tick' }, visible, 'Show to customers'), error, el('div', { className: 'row' }, el('a', { className: 'btn', href: '#stock', textContent: 'Go back' }), go));
+  async function save(e) {
+    e.preventDefault(); error.textContent = '';
+    const f = Object.fromEntries(new FormData(form)), avoid = chosen('avoid');
+    const wrong = !f.step ? 'Choose the type of product.' : !chosen('skin').length ? 'Choose at least one skin type.' : !chosen('concerns').length ? 'Choose what it helps with.' : !avoid.length ? 'Read the pack, then choose who should avoid it, or None of these.' : !f.strong ? 'Say if it is a strong product.' : !video && link.value.trim() && !link.value.trim().startsWith('https://') ? 'The video link must start with https://' : '';
+    if (wrong) { error.textContent = wrong; return; }
+    const inputs = [...form.querySelectorAll('button,input,select,textarea')], label = go.textContent, before = new Set(data.products.map(y => y.id));
+    inputs.forEach(i => { i.disabled = true; });
+    try {
+      for (const [i, s] of photos.entries()) if (!s.url) { go.textContent = 'Uploading photo ' + (i + 1) + ' of ' + photos.length; s.url = (await api('uploadPhoto', s.data.split(',')[1])).url; } // Kept, so trying again does not send it twice
+      if (video && video.file) {
+        go.textContent = 'Preparing the video…';
+        const small = await smallVideo(video.file, t => { go.textContent = t; });
+        go.textContent = 'Uploading the video. Keep this page open.';
+        video = { url: (await api('uploadVideo', await base64(small))).url }; drawVideo();
+      }
+      go.textContent = 'Saving…';
+      data = await api('saveProduct', { ...f, id: x ? x.id : '', key, skin: chosen('skin'), concerns: chosen('concerns'), avoid: avoid.filter(a => a !== 'None'), checked: true, strong: f.strong === 'Yes', show: visible.checked, photos: photos.map(s => s.url), video: video ? video.url : link.value.trim() });
+      const added = data.products.find(y => !before.has(y.id));
+      note(x ? 'Changes saved' : 'Product added. Now add its first delivery.');
+      if (x) { search = x.id; filter = 'All'; }
+      location.hash = added ? '#delivery/' + added.id : '#stock';
+    } catch (err) { error.textContent = err.message; }
+    finally { inputs.forEach(i => { i.disabled = false; }); go.textContent = label; }
+  }
+  form.elements.namedItem('brand').setAttribute('list', 'brands');
+  drawPhotos(); drawVideo(); hints();
+  return [form];
+}
+/** Makes phone photos small enough to upload quickly, and always JPEG. */
+async function shrink(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  try {
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height)), c = el('canvas', { width: Math.round(img.width * scale), height: Math.round(img.height * scale) }), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
+/** Phone videos are huge, so big ones are played once and recorded again smaller: 30 seconds at most, without sound. */
+async function smallVideo(file, say) {
+  if (file.size <= 6 * MB) return file;
+  const tooBig = new Error('This phone cannot make that video smaller. Trim it to about 10 seconds, or paste a link instead.');
+  const type = window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  const asIs = () => { if (file.size <= 15 * MB) return file; throw tooBig; };
+  if (!type) return asIs();
+  const url = URL.createObjectURL(file), v = el('video', { muted: true, playsInline: true, preload: 'auto' });
+  let timer, stream;
+  try {
+    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 20000); v.src = url; v.load(); });
+    const scale = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight)), even = n => Math.max(2, Math.round(n * scale / 2) * 2);
+    const c = el('canvas', { width: even(v.videoWidth), height: even(v.videoHeight) }), x = c.getContext('2d');
+    x.drawImage(v, 0, 0, c.width, c.height);
+    stream = c.captureStream(30);
+    const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2000000 }), parts = [];
+    rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+    const finished = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; });
+    const length = Math.min(v.duration || 30, 30), began = Date.now();
+    rec.start(1000);
+    await v.play();
+    await new Promise((ok, no) => {
+      timer = setInterval(() => {
+        x.drawImage(v, 0, 0, c.width, c.height);
+        say('Making the video smaller, ' + Math.min(99, Math.round(v.currentTime / length * 100)) + '%');
+        if (v.ended || v.currentTime >= length) ok();
+        else if (Date.now() - began > 120000) no();
+      }, 33);
+    });
+    clearInterval(timer); rec.stop(); await finished;
+    const small = new Blob(parts, { type: type.split(';')[0] });
+    return small.size > 20000 && small.size < 15 * MB ? small : asIs();
+  } catch (e) { return asIs(); }
+  finally { clearInterval(timer); v.pause(); v.removeAttribute('src'); if (stream) stream.getTracks().forEach(t => t.stop()); URL.revokeObjectURL(url); }
+}
+const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+const missingPage = () => [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: 'Product not found' }), el('div', { className: 'row' }, el('a', { className: 'btn main', href: '#stock', textContent: 'See all stock' })))];
+
+// ---------- today ----------
+const expiringNow = () => data.batches.filter(b => ['Expired', 'Stopped', 'No date'].includes(b.state));
+function todayPage() {
+  const figure = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v }));
+  const low = data.products.filter(x => x.show && x.stock - x.held <= x.low), back = data.waiting.filter(w => w.back), nafdac = data.products.filter(x => !x.nafdac);
+  const jobs = [['Check your bank', claims().length, '#orders'], ['Pack or deliver', data.orders.filter(open_).length, '#orders'], ['Take off the shelf', expiringNow().length, '#expiry'], ['Tell people it is back', back.length, '#stock'], ['Buy more stock', low.length, '#stock', 'low'], ['Add NAFDAC numbers', nafdac.length, '#stock', 'No NAFDAC number']].filter(j => j[1]);
+  return [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: data.date }),
+    el('h2', { textContent: 'To do' }), jobs.length ? el('ul', { className: 'todo' }, ...jobs.map(([t, n, href, f]) => el('li', {}, el('a', { href, onclick: () => { search = ''; filter = f === 'low' ? (low.some(FILTERS['Running low']) ? 'Running low' : 'Sold out') : f || 'All'; } }, el('span', { textContent: t }), el('span', { textContent: n }))))) : p('Nothing is waiting for you.'),
+    data.quiz.length ? el('h2', { textContent: 'Took the skin quiz yesterday, no order yet' }) : null, ...data.quiz.map(q => el('div', { className: 'entry' }, el('h3', { textContent: q.name }), el('div', { className: 'row' }, whatsapp('Send their routine', q.phone, q.text)))),
+    el('h2', { textContent: 'Money' }), el('dl', { className: 'figures' }, figure('Paid today', naira(data.today.money)), figure('Profit today', naira(data.today.profit)), figure('Last 30 days', naira(data.month.money)), figure('Profit, 30 days', naira(data.month.profit))),
+    p('From ' + count(data.today.orders, 'paid order') + ' today and ' + data.month.orders + ' in 30 days. Paid includes delivery fees. Profit is on products only.', 'small'),
+    data.missing.length ? el('div', { className: 'careful' }, p('Still blank in the Settings tab of your Sheet: ' + data.missing.join(', ') + '.')) : null,
+    el('button', { className: 'text', style: 'margin-top:24px', textContent: 'Log out on this phone', onclick: () => { remember(''); location.hash = ''; location.reload(); } }))];
+}
+
+// ---------- moving between pages ----------
+const TABS = [['orders', 'Orders', () => claims().length + data.orders.filter(open_).length], ['stock', 'Stock', () => data.waiting.filter(w => w.back).length], ['expiry', 'Expiry', () => expiringNow().length], ['today', 'Today', () => 0]];
+let shown = null;
+function show() {
+  if (!data) return;
+  const [name, id] = location.hash.slice(1).split('/'), pages = { orders: ordersPage, stock: stockPage, expiry: expiryPage, today: todayPage, product: () => productPage(id), delivery: () => deliveryPage(id) };
+  const page = Object.hasOwn(pages, name) ? name : 'orders', here = page + '/' + (id || ''), moved = here !== shown, at = scrollY;
+  $('shopName').textContent = data.shop; $('refresh').hidden = page === 'product' || page === 'delivery'; // Refreshing would clear a half-filled form
+  $('view').replaceChildren(...pages[page]());
+  const tab = page === 'product' || page === 'delivery' ? 'stock' : page;
+  $('tabs').replaceChildren(...TABS.map(([k, t, n]) => el('a', { href: '#' + k, attrs: k === tab ? { 'aria-current': 'page' } : {} }, t, n() ? el('i', { textContent: n() }) : null)));
+  const h = $('view').querySelector('h1'); document.title = h.textContent + ', Shop Manager';
+  scrollTo(0, moved ? 0 : at);
+  if (moved && shown !== null) h.focus({ preventScroll: true });
+  shown = here;
+}
+addEventListener('hashchange', show);
+if (pin) open().catch(e => { $('pinError').textContent = e.message; });
+</script>
+</body>
+</html>
