@@ -151,6 +151,36 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
 #note{position:fixed;left:16px;right:16px;bottom:16px;max-width:460px;margin:auto;background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;z-index:9}
 #note a{color:#fff;font-weight:700}
 
+/* skin quiz */
+.takequiz{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:600;color:var(--on)}
+.help{margin-top:10px;max-width:56ch}
+.quiz{min-height:calc(100vh - 60px);padding-bottom:36px}
+.where{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding-top:8px;font-size:15px}
+.where a{padding:10px 0}
+.quiz h1{font-size:34px;padding-top:12px}
+.signs{margin:14px 0 0;padding-left:20px}.signs li{margin-top:4px}
+.answers{display:grid;gap:10px;margin-top:20px}
+.answers button{text-align:left;border:1.5px solid var(--ink);background:#fff;border-radius:14px;padding:12px 16px;min-height:54px;font-weight:600}
+.answers button[aria-pressed=true]{background:var(--sun)}
+.quiz .error{background:#fff;border-radius:8px;padding:8px 12px}
+.private{font-size:14px;margin-top:18px}
+.still{margin-top:32px}.still p{font-size:15px;font-weight:600}
+.stock{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;margin-top:12px}
+.stock svg{width:100%;height:auto;display:block;transition:opacity .3s}
+.stock svg.out{opacity:.13}
+.still .board{margin:0;height:10px}
+.own svg{opacity:.55}.own svg path{stroke-dasharray:5 4}
+.pickline{grid-template-columns:28px 60px 1fr;align-items:center}
+.tick{margin:0;display:grid;place-items:center;width:44px;height:44px;margin-left:-8px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.agree{display:flex;gap:12px;align-items:flex-start;font-weight:400}
+.plan{list-style:none;margin:12px 0 16px;padding:0}
+.plan li{padding:10px 0;border-bottom:1px solid var(--line)}
+.plan strong{display:block}
+.page .waitlist h2{margin-bottom:6px}
+.page h2+p{margin-top:8px}
+@media(prefers-reduced-motion:reduce){.stock svg{transition:none}}
+
 @media(min-width:760px){
   .shelf h1{padding-top:34px}
   .shelf .pills{flex-wrap:wrap;margin:16px 0 0;padding:4px 0}
@@ -254,7 +284,7 @@ function shopPage() {
   const pills = el('div', { className: 'pills', attrs: { role: 'group', 'aria-label': 'What your skin needs' } });
   const says = el('p', { attrs: { 'aria-live': 'polite' } }), switcher = el('div', { className: 'switch', attrs: { role: 'group', 'aria-label': 'Time of day' } });
   const stand = el('ul', { className: 'stand' }), under = el('ul', { className: 'under', attrs: { 'aria-hidden': 'true' } });
-  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'What does your skin need?' }), pills, el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
+  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: 'What does your skin need?' }), el('a', { className: 'takequiz', href: routine ? '#/routine' : '#/quiz', textContent: routine ? 'See your routine' : 'Not sure? Take the 1-minute skin quiz' }), pills, el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
   const advice = el('p', { className: 'advice' }), count = el('div', { className: 'count', attrs: { 'aria-live': 'polite' } }), grid = el('ul', { className: 'grid' });
   const choose = (key, label, options) => { const s = el('select', { attrs: { 'aria-label': label }, onchange: () => { pick[key] = s.value; update(); } }, ...options.map(([v, t]) => new Option(t, v, false, v === pick[key]))); return s; };
   const words = el('input', { type: 'search', value: pick.words, placeholder: 'Search a product or ingredient', attrs: { 'aria-label': 'Search a product or ingredient' }, oninput: () => { pick.words = words.value; list(); } });
@@ -287,6 +317,242 @@ function shopPage() {
   }
   update();
   return [shelf, el('section', { className: 'wrap' }, advice, el('div', { className: 'bar' }, words, selects.skin, selects.step, selects.brand, selects.sort), count, grid)];
+}
+
+// ---------- skin quiz: the rules ----------
+// Fixed rules, not AI. They run on this phone, so pregnancy, allergy and skin problem answers are never sent anywhere.
+// QUIZ RULES START
+const BASICS = ['Cleanser', 'Moisturiser', 'Sunscreen'], TARGETED = ['Toner', 'Serum', 'Treatment'], NO_LIMIT = 0;
+const STEP_ORDER = ['Cleanser', 'Toner', 'Serum', 'Treatment', 'Moisturiser', 'Sunscreen', 'Body'];
+const faceConcerns = a => (a.concerns || []).filter(c => c !== 'Body Care');
+/** Can this product be suggested to this person? Questions not answered yet rule nothing out. */
+function safeFor(p, a) {
+  const safety = a.safety || [], keep = a.keep || [];
+  const yes = { Pregnant: safety.includes('Pregnant'), Sensitive: a.sensitive === 'Yes', 'Bee Products': safety.includes('Bee Products') };
+  if (p.avoid.some(w => !(w in yes) || yes[w])) return false; // A warning the quiz does not ask about also rules it out
+  return !(p.strong && (yes.Pregnant || yes.Sensitive || keep.includes('Strong')));
+}
+/** The place a product takes in this person's routine, or '' if it has none. */
+function slotFor(p, a) {
+  if (p.step === 'Body') return !a.concerns || a.concerns.includes('Body Care') ? 'Body' : '';
+  if (a.concerns && !faceConcerns(a).length) return '';
+  if (a.skin && !p.skin.includes('All') && !p.skin.includes(a.skin)) return ''; // "Not sure" only matches products for all skin types
+  if (TARGETED.includes(p.step)) return !a.concerns || p.concerns.some(c => a.concerns.includes(c)) ? 'Focus' : '';
+  return (a.keep || []).includes(p.step) ? '' : p.step;
+}
+const possible = (products, a) => products.filter(p => p.left && safeFor(p, a) && slotFor(p, a));
+function buildRoutine(products, a) {
+  const worth = { Sunscreen: 100, Body: 95, Focus: 90, Moisturiser: 80, Cleanser: 70 }, keep = a.keep || [], concerns = a.concerns || [];
+  const options = {};
+  possible(products, a).forEach(p => {
+    const slot = slotFor(p, a), focus = slot === 'Focus';
+    const match = concerns.reduce((t, c, i) => t + (p.concerns.includes(c) ? (focus ? [20, 12] : [8, 5])[i] || 0 : 0), 0);
+    const score = worth[slot] + match - products.indexOf(p) * 0.3 - p.price / 2500 - (p.strong ? 6 : 0) - (slot === 'Moisturiser' && p.when === 'Night' ? 10 : 0);
+    (options[slot] = options[slot] || []).push({ p, slot, score });
+  });
+  const slots = Object.keys(options), limit = a.budget || Infinity;
+  let best = { score: 0, set: [] };
+  // Tries every mix that fits the budget and keeps the best one
+  (function mix(i, set, score, price) {
+    if (price > limit) return;
+    if (i === slots.length) {
+      const protectedDay = keep.includes('Sunscreen') || set.some(o => o.slot === 'Sunscreen');
+      if (score > best.score && (protectedDay || !set.some(o => o.p.strong && o.slot === 'Focus'))) best = { score, set };
+      return;
+    }
+    options[slots[i]].forEach(o => mix(i + 1, [...set, o], score + o.score, price + o.p.price));
+    mix(i + 1, set, score, price);
+  })(0, [], 0, 0);
+  const order = (x, y) => STEP_ORDER.indexOf(x.step) - STEP_ORDER.indexOf(y.step), got = best.set.map(o => o.slot);
+  const next = ['Sunscreen', 'Cleanser', 'Moisturiser', 'Focus', 'Body'].filter(s => options[s] && !got.includes(s)).map(s => options[s].slice().sort((x, y) => y.score - x.score)[0].p);
+  const treats = c => (options.Focus || []).some(o => o.p.concerns.includes(c)), face = faceConcerns(a), focus = best.set.filter(o => o.slot === 'Focus').map(o => o.p)[0];
+  return {
+    items: best.set.map(o => o.p).sort(order), next, total: best.set.reduce((t, o) => t + o.p.price, 0),
+    kept: face.length ? BASICS.filter(s => keep.includes(s)) : [],
+    unmet: face.filter(c => !treats(c)), noFocus: face.length > 0 && !options.Focus, noBody: concerns.includes('Body Care') && !options.Body,
+    noBasics: face.length ? BASICS.filter(s => !keep.includes(s) && !options[s]) : [],
+    later: focus ? face.filter(c => treats(c) && !focus.concerns.includes(c)) : [],
+  };
+}
+// QUIZ RULES END
+
+// ---------- skin quiz: the questions ----------
+let quiz = {}, routine = store.get('routine', null);
+const quizOn = new Set(); // Questions with more than one answer that have been confirmed
+const QUESTIONS = [
+  { key: 'concerns', title: 'What would you like help with?', help: 'Choose one or two. Start with what bothers you most.', max: 2, options: () => shop.guide.map(g => g.concern).filter(c => shop.products.some(p => p.concerns.includes(c))).map(c => [c, c]) },
+  { key: 'problem', title: 'Is any of this happening to your skin now?', list: ['Open, bleeding or infected skin', 'Deep, painful spots', 'A rash that is spreading, or swelling', 'A patch that is growing or changing colour', 'Burning or peeling after using a product'], options: () => [['No', 'No, none of these'], ['Yes', 'Yes, at least one']] },
+  { key: 'skin', title: 'How does your face feel by midday?', face: true, options: () => [['Oily', 'Shiny all over'], ['Combination', 'Shiny on my nose and forehead only'], ['Dry', 'Tight, dry or flaky'], ['Normal', 'Comfortable'], ['Any', 'I am not sure']] },
+  { key: 'sensitive', title: 'Does your skin sting or itch easily?', help: 'For example, when you try a new cream or soap.', options: () => [['Yes', 'Yes, often'], ['No', 'No, or very rarely']] },
+  { key: 'safety', title: 'Does any of this apply to you?', help: 'We use this to leave out products that may not suit you.', none: 'None of these', options: () => [['Pregnant', 'Pregnant, trying for a baby or breastfeeding'], ['Bee Products', 'Allergic to honey, propolis or bee stings']] },
+  { key: 'keep', title: 'What do you already use and want to keep?', help: 'We will not suggest another one.', none: 'Nothing, start fresh', options: () => [...(faceConcerns(quiz).length ? [['Cleanser', 'My cleanser or face wash'], ['Moisturiser', 'My face moisturiser'], ['Sunscreen', 'My sunscreen']] : []), ['Strong', 'Retinol or an exfoliating acid']] },
+  { key: 'budget', title: 'How much do you want to spend?', help: 'For everything together, before delivery.', options: () => [[20000, 'Up to ' + naira(20000)], [40000, 'Up to ' + naira(40000)], [60000, 'Up to ' + naira(60000)], [NO_LIMIT, 'No limit, show me the best fit']] },
+];
+const questionsNow = () => QUESTIONS.filter(q => !q.face || !quiz.concerns || faceConcerns(quiz).length);
+const answered = q => q.max || q.none ? quizOn.has(q.key) : quiz[q.key] !== undefined;
+
+/** The packs that still suit this person. They leave the shelf as questions are answered. */
+function quizShelf() {
+  const body = el('div', { className: 'stock', attrs: { 'aria-hidden': 'true' } }), says = el('p', { attrs: { role: 'status' } });
+  const all = shop.products.filter(p => p.left), packs = all.map(p => { const e = pack(p); body.append(e); return e; });
+  const draw = () => { const fits = possible(all, quiz); packs.forEach((e, i) => e.classList.toggle('out', !fits.includes(all[i]))); says.textContent = fits.length + (fits.length === 1 ? ' product' : ' products') + ' in stock could suit you'; };
+  draw();
+  return { box: el('div', { className: 'still' }, says, body, el('div', { className: 'board' })), draw };
+}
+function quizPage(step) {
+  if (!step) { quiz = {}; quizOn.clear(); location.replace('#/quiz/1'); return []; } // Always a clean start, and going back to question 1 keeps its answer
+  const list = questionsNow(), at = Math.min(Math.max(Number(step) || 1, 1), list.length), first = list.findIndex(q => !answered(q));
+  if (first >= 0 && first < at - 1) { location.replace('#/quiz/' + (first + 1)); return []; }
+  if (at > 2 && quiz.problem === 'Yes') { location.replace('#/care'); return []; }
+  const q = list[at - 1], shelf = quizShelf(), many = !!(q.max || q.none), error = el('p', { className: 'error', attrs: { role: 'alert' } });
+  const forward = () => {
+    if (q.key === 'problem' && quiz.problem === 'Yes') { location.hash = '#/care'; return; }
+    if (at < questionsNow().length) { location.hash = '#/quiz/' + (at + 1); return; }
+    finishQuiz();
+  };
+  const buttons = el('div', { className: 'answers', attrs: { role: 'group', 'aria-labelledby': 'ask' } });
+  const draw = () => {
+    const chosen = quiz[q.key];
+    [...buttons.children].forEach(b => b.setAttribute('aria-pressed', many ? (b.value === '' ? quizOn.has(q.key) && !(chosen || []).length : (chosen || []).includes(b.value)) : String(chosen) === b.value));
+    shelf.draw();
+  };
+  const tap = v => {
+    error.textContent = '';
+    if (!many) { quiz[q.key] = v; draw(); forward(); return; }
+    if (v === '') { quiz[q.key] = []; quizOn.add(q.key); draw(); forward(); return; }
+    const now = quiz[q.key] || [];
+    if (now.includes(v)) quiz[q.key] = now.filter(x => x !== v);
+    else if (q.max && now.length >= q.max) { error.textContent = 'Two is enough to start with. Tap one to remove it first.'; return; }
+    else quiz[q.key] = [...now, v];
+    quizOn.delete(q.key); draw();
+  };
+  buttons.append(...[...q.options(), ...(q.none ? [['', q.none]] : [])].map(([v, t]) => el('button', { type: 'button', value: String(v), textContent: t, onclick: () => tap(v) })));
+  const go = many ? el('button', { className: 'main wide', textContent: 'Continue', onclick: () => { if (!(quiz[q.key] || []).length) { error.textContent = q.none ? 'Choose one, or tap ' + q.none + '.' : 'Choose at least one.'; return; } quizOn.add(q.key); forward(); } }) : null;
+  draw();
+  return [el('section', { className: 'shelf quiz' }, el('div', { className: 'wrap narrow' },
+    el('div', { className: 'where' }, at > 1 ? el('a', { href: '#/quiz/' + (at - 1), textContent: 'Back' }) : el('a', { href: '#/', textContent: 'Leave the quiz' }), el('span', { textContent: 'Question ' + at + ' of ' + list.length })),
+    el('h1', { id: 'ask', tabIndex: -1, textContent: q.title }), q.help ? el('p', { className: 'help', textContent: q.help }) : null, q.list ? el('ul', { className: 'signs' }, ...q.list.map(t => el('li', { textContent: t }))) : null,
+    buttons, error, go,
+    at === 1 ? el('p', { className: 'private', textContent: 'We keep your skin type, concerns, sensitivity and budget without your name, to help us stock the right products. Answers about pregnancy, allergies and skin problems stay on this phone and are not saved.' }) : null,
+    shelf.box))];
+}
+function carePage() {
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'See a doctor before adding products' }),
+    el('p', { style: 'margin-top:14px', textContent: 'What you described needs someone to look at your skin. New products could make it worse, so we are not suggesting any today.' }),
+    el('div', { className: 'careful' }, el('p', { textContent: 'If a product is causing burning, peeling or swelling, stop using it and rinse with cool water.' }), el('p', { textContent: 'Go to a hospital now if your face, lips or tongue are swelling, or it is hard to breathe.' })),
+    el('p', { textContent: 'When your skin has healed, come back and we will help you build a routine.' }),
+    waLink('Message us', 'Hi, I took the skin quiz and it told me to see a doctor first. I have a question.'),
+    el('a', { className: 'text', style: 'display:inline-block;padding-left:0', href: '#/quiz/2', textContent: 'I chose that by mistake' }))];
+}
+
+// ---------- skin quiz: the routine ----------
+function finishQuiz() {
+  const r = buildRoutine(shop.products, quiz), old = routine && !routine.saved ? routine.id : '';
+  routine = { id: old, ids: r.items.map(p => p.id), kept: r.kept, concerns: quiz.concerns, skin: quiz.skin || 'Any', sensitive: quiz.sensitive, budget: quiz.budget, saved: false };
+  store.set('routine', routine);
+  const mine = routine;
+  if (r.items.length) routine.sending = api('saveQuiz', quizAnswers(mine)).then(x => { mine.id = x.id; if (routine === mine) keepRoutine(); }).catch(() => {}); // The routine works without this
+  location.hash = '#/routine';
+}
+const quizAnswers = r => ({ id: r.id, concerns: r.concerns, skin: r.skin, sensitive: r.sensitive, budget: r.budget, products: r.ids });
+function keepRoutine() { const { sending, ...rest } = routine; store.set('routine', rest); }
+const joined = words => words.length < 2 ? words.join('') : words.slice(0, -1).join(', ') + ' and ' + words[words.length - 1];
+
+function routinePage(link) {
+  const shared = !!link, mine = shared ? null : routine;
+  if (!shared && !mine) { location.replace('#/quiz'); return []; }
+  const items = (shared ? link.split('.').slice(0, 6) : mine.ids).map(find).filter(Boolean).filter((p, i, all) => all.indexOf(p) === i), kept = mine ? mine.kept : [];
+  if (shared && !items.length) return messagePage('This routine is out of date', 'Take the skin quiz and we will suggest one from what is in stock now.', el('a', { className: 'main', href: '#/quiz', textContent: 'Take the skin quiz' }));
+  const live = !shared && quiz.budget !== undefined && quizOn.size > 0, full = live ? buildRoutine(shop.products, quiz) : null; // Only while the answers are still in memory
+  if (!items.length) return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'We do not have a safe match in stock' }), el('p', { style: 'margin:14px 0 22px', textContent: 'We would rather suggest nothing than the wrong thing.' + (shop.whatsapp ? ' Ask us and we will help you choose.' : ' Try a different budget, or check back soon.') }),
+    waLink('Ask us', 'Hi, the skin quiz found no match for me. Can you help me choose?', 'main wide'), el('a', { className: 'other wide', href: '#/quiz', textContent: 'Take the quiz again' }))];
+
+  const wanted = new Set(items.filter(p => p.left).map(p => p.id)), strong = items.filter(p => p.strong && p.step !== 'Body');
+  const targeted = items.filter(p => TARGETED.includes(p.step)), basics = items.filter(p => BASICS.includes(p.step)), body = items.filter(p => p.step === 'Body');
+  const about = mine ? [mine.skin !== 'Any' && faceConcerns(mine).length ? plain(mine.skin) + ' skin' : '', joined(mine.concerns.map(plain))].filter(Boolean).join(', ') : '';
+  const total = items.reduce((t, p) => t + p.price, 0);
+
+  // The shelf, for morning or night
+  const all = [...items, ...kept.map(s => ({ own: true, id: 'own-' + s, step: s, brand: 'Yours', size: '', name: 'your own ' + plain(s), when: s === 'Sunscreen' ? 'Morning' : 'Both' }))].sort((a, b) => STEP_ORDER.indexOf(a.step) - STEP_ORDER.indexOf(b.step));
+  const switcher = el('div', { className: 'switch', attrs: { role: 'group', 'aria-label': 'Time of day' } }), says = el('p'), stand = el('ul', { className: 'stand' }), under = el('ol', { className: 'under' });
+  let time = 'Morning';
+  const fill = () => {
+    shelf.classList.toggle('night', time === 'Night');
+    switcher.replaceChildren(...['Morning', 'Night'].map(t => el('button', { textContent: t, attrs: { 'aria-pressed': time === t }, onclick: () => { time = t; fill(); [...switcher.children].find(b => b.textContent === t).focus({ preventScroll: true }); } })));
+    const now = all.filter(p => p.when === 'Both' || p.when === time);
+    says.textContent = now.length ? 'Use them from left to right' : 'Nothing to use at this time';
+    stand.replaceChildren(...now.map(p => el('li', { className: p.own ? 'own' : '' }, p.own ? pack(p) : el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name } }, pack(p)))));
+    under.replaceChildren(...now.map((p, i) => el('li', {}, (i + 1) + '. ' + (p.step === 'Body' ? 'Body care' : p.step), p.own ? el('span', { textContent: 'Yours' }) : null)));
+  };
+  const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: shared ? 'Your saved routine' : 'Your routine' }),
+    el('p', { className: 'help', textContent: (about ? 'For ' + about + '. ' : '') + (items.length === 1 ? '1 product, ' : items.length + ' products, ') + naira(total) + (mine && mine.budget ? ', within your ' + naira(mine.budget) + ' budget.' : '.') }),
+    el('div', { className: 'light' }, says, switcher), stand, el('div', { className: 'board' }), under));
+  fill();
+
+  // The list
+  const add = el('button', { className: 'main wide', onclick: () => {
+    items.filter(p => wanted.has(p.id) && !bag[p.id]).forEach(p => { bag[p.id] = 1; });
+    saveBag(); location.hash = '#/bag';
+  } });
+  const sum = () => { const now = items.filter(p => wanted.has(p.id)); add.disabled = !now.length; add.textContent = now.length ? 'Add ' + (now.length === 1 ? '1 product' : now.length + ' products') + ' to bag, ' + naira(now.reduce((t, p) => t + p.price, 0)) : 'Choose a product to add'; };
+  sum();
+  const reason = p => {
+    const match = mine ? p.concerns.filter(c => mine.concerns.includes(c)).map(plain) : [];
+    return [match.length ? 'For ' + joined(match) : '', p.step === 'Sunscreen' ? 'Protects your skin in the day' : '', p.skin.includes('All') ? 'Suits all skin types' : 'Suits ' + joined(p.skin.map(plain)) + ' skin'].filter(Boolean).join('. ') + '.';
+  };
+  const lines = items.map(p => { const box = el('input', { type: 'checkbox', checked: wanted.has(p.id), disabled: !p.left, attrs: { 'aria-label': 'Include ' + p.name }, onchange: () => { box.checked ? wanted.add(p.id) : wanted.delete(p.id); sum(); } });
+    return el('div', { className: 'line pickline' }, el('label', { className: 'tick' }, box), photo(p), el('div', {}, el('a', { href: '#/product/' + p.id, textContent: p.name }), el('p', { className: 'small', textContent: reason(p) }), el('div', {}, el('span', { className: 'price', textContent: naira(p.price) + ' ' }), stockTag(p)))); });
+
+  // Safety and how to start
+  const careful = [
+    live && (quiz.safety || []).includes('Pregnant') ? 'We left out products with a pregnancy warning. Show this list to your doctor or midwife before you start.' : '',
+    !live ? 'Pregnant, trying for a baby, breastfeeding, or have new allergies? Take the quiz again before you buy, because these products may not suit you now.' : '',
+    live && (quiz.keep || []).includes('Strong') ? 'You already use a strong product, so we did not add another one.' : '',
+    strong.length ? strong[0].name + ' is a strong product. Never skip sunscreen while you use it, and do not use it with another strong product on the same night.' : '',
+    !items.concat(kept.map(step => ({ step }))).some(p => p.step === 'Sunscreen') && faceConcerns(mine || { concerns: [] }).length ? 'This routine has no sunscreen yet. Make it the next thing you buy.' : '',
+    full && full.noFocus ? 'We have nothing in stock for ' + joined(faceConcerns(quiz).map(plain)) + ' that fits all your answers, so this is a gentle basic routine.' + (shop.whatsapp ? ' Ask us if you want more.' : '') : '',
+    full && !full.noFocus && full.unmet.length ? 'We have no serum or treatment in stock for ' + joined(full.unmet.map(plain)) + ' that fits all your answers, so this routine starts with ' + joined(faceConcerns(quiz).filter(c => !full.unmet.includes(c)).map(plain)) + '.' : '',
+    full && full.noBody ? 'We have no body care in stock that fits all your answers.' : '',
+    full && full.noBasics.length ? 'We have no ' + joined(full.noBasics.map(plain)) + ' in stock that fits all your answers.' : '',
+  ].filter(Boolean);
+  const start = [
+    ['Before you start', 'Try each new product on a small patch of your inner arm for two days. If it burns or itches, do not use it.'],
+    basics.length || kept.length ? ['Weeks 1 and 2', targeted.length ? 'Use only your ' + joined([...basics.map(p => p.step), ...kept].sort((a, b) => STEP_ORDER.indexOf(a) - STEP_ORDER.indexOf(b)).map(plain)) + '. Let your skin settle.' : 'Use everything as shown on the shelf.'] : null,
+    ...targeted.map(p => [basics.length || kept.length ? 'From week 3' : 'First weeks', 'Add ' + p.name + '. ' + p.how]),
+    ...body.map(p => ['For your body', p.how || 'Use as the pack says.']),
+    ['After 6 to 8 weeks', full && full.later.length ? 'If your skin is happy, come back for help with ' + joined(full.later.map(plain)) + '.' : 'Look at your skin again. Results take time and differ from person to person.'],
+  ].filter(Boolean);
+  const next = full ? full.next.filter(p => !items.includes(p)).slice(0, 2) : [];
+  const advice = mine ? shop.guide.filter(g => mine.concerns.includes(g.concern)) : [];
+
+  return [shelf, el('div', { className: 'wrap narrow page' }, el('div', {}, ...lines), add,
+    careful.length ? el('div', { className: 'careful' }, ...careful.map(t => el('p', { textContent: t }))) : null,
+    el('h2', { textContent: 'How to start' }), el('ol', { className: 'plan' }, ...start.map(([t, s]) => el('li', {}, el('strong', { textContent: t }), s))),
+    el('p', { textContent: 'Stop at once if your skin burns, swells or blisters, and see a doctor if it does not settle.' }),
+    next.length ? el('h2', { textContent: 'When you have more to spend' }) : null, ...next.map(p => el('div', { className: 'mine' }, el('a', { href: '#/product/' + p.id, textContent: p.name }), el('span', { className: 'price', textContent: naira(p.price) }))),
+    ...advice.flatMap(g => [el('h2', { textContent: g.concern }), el('p', { textContent: g.text })]),
+    mine ? saveForm(mine) : null,
+    el('p', { style: 'margin-top:28px' }, el('a', { href: '#/quiz', textContent: shared ? 'Take the skin quiz' : 'Take the quiz again' })))];
+}
+/** A name and number are only sent when the box is ticked. */
+function saveForm(mine) {
+  if (mine.saved) return el('p', { className: 'waitlist', textContent: 'Your routine is saved. We may message you on WhatsApp about it.' });
+  const error = el('p', { className: 'error', attrs: { role: 'alert' } }), go = el('button', { className: 'other wide', textContent: 'Save my routine' });
+  const form = el('form', { className: 'waitlist', onsubmit: async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(form));
+    go.disabled = true; go.textContent = 'Saving…'; error.textContent = '';
+    try {
+      await mine.sending; // So the first save and this one use the same line
+      const r = await api('saveQuiz', { ...quizAnswers(mine), name: f.name, phone: f.phone, agree: f.agree === 'on' });
+      mine.id = r.id; mine.saved = true; if (routine === mine) keepRoutine();
+      me = { ...me, name: f.name, phone: f.phone }; store.set('me', me);
+      form.replaceWith(saveForm(mine));
+    } catch (err) { error.textContent = err.message; go.disabled = false; go.textContent = 'Save my routine'; }
+  } }, el('h2', { textContent: 'Want us to keep this for you?' }), el('p', { textContent: 'We can send you your routine on WhatsApp and help you choose what to buy first.' }),
+    el('label', {}, 'Your name', el('input', { className: 'field', name: 'name', required: true, maxLength: 60, autocomplete: 'name', value: me.name || '' })),
+    el('label', {}, 'WhatsApp number', el('input', { className: 'field', name: 'phone', type: 'tel', required: true, maxLength: 20, autocomplete: 'tel', value: me.phone || '' })),
+    el('label', { className: 'agree' }, el('input', { type: 'checkbox', name: 'agree', required: true }), el('span', { textContent: 'Save my skin type, concerns, sensitivity and budget with my name and number, and message me about my routine.' })), error, go);
+  return form;
 }
 
 // ---------- one product ----------
@@ -391,7 +657,7 @@ function bagPage() {
   const form = el('form', { oninput: () => { me = Object.fromEntries(new FormData(form)); store.set('me', me); }, onsubmit: async e => {
     e.preventDefault();
     me = Object.fromEntries(new FormData(form)); store.set('me', me);
-    const body = { ...me, items: Object.keys(bag).map(id => ({ id, qty: bag[id] })), total: sub() + fee().fee };
+    const body = { ...me, items: Object.keys(bag).map(id => ({ id, qty: bag[id] })), total: sub() + fee().fee, quiz: routine && routine.ids.some(id => bag[id]) ? routine.id : '' };
     // The same order keeps the same key, so trying again on a bad network never makes two orders
     if (sending.body !== JSON.stringify(body)) sending = { body: JSON.stringify(body), key: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) };
     place.disabled = true; place.textContent = 'Placing your order…'; error.textContent = '';
@@ -487,7 +753,7 @@ function trackPage(wanted) {
     ...(orders.length ? [el('h2', { textContent: 'On this phone' }), ...orders.map(o => el('div', { className: 'mine' }, el('a', { href: '#/order/' + o.id, textContent: o.id }), el('button', { className: 'text', style: 'padding:0;min-height:0', textContent: 'Remove', attrs: { 'aria-label': 'Remove ' + o.id + ' from this phone' }, onclick: () => { orders = orders.filter(x => x.id !== o.id); store.set('orders', orders); show(false); } }))), el('h2', { textContent: 'Find another order' })] : []), form)];
 }
 function questionsPage() {
-  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Questions' }), el('div', { style: 'margin:18px 0' }, ...shop.questions.map(f => el('details', {}, el('summary', { textContent: f.q }), el('p', { textContent: f.a })))),
+  return [el('div', { className: 'wrap narrow page' }, el('h1', { tabIndex: -1, textContent: 'Questions' }), el('a', { className: 'main', style: 'margin-top:18px', href: '#/quiz', textContent: 'Take the skin quiz' }), el('div', { style: 'margin:18px 0' }, ...shop.questions.map(f => el('details', {}, el('summary', { textContent: f.q }), el('p', { textContent: f.a })))),
     el('h2', { textContent: 'Delivery' }), el('dl', {}, ...shop.areas.flatMap(a => [el('dt', { textContent: a.name }), el('dd', { textContent: (a.fee ? naira(a.fee) : 'Free') + (a.time ? ', ' + a.time.toLowerCase() : '') })])),
     waLink('Ask something else', 'Hi, I have a question.'))];
 }
@@ -499,7 +765,8 @@ function show(moved = true) {
   if (!shop) { $('view').replaceChildren(...messagePage('The shop did not open', failed, el('button', { className: 'main', textContent: 'Try again', onclick: start }))); return; }
   $('shopName').textContent = shop.name; drawBagCount();
   $('foot').replaceChildren(shop.name + '. We suggest products, but we do not diagnose. See a doctor about a skin problem that worries you. ', waLink('Message us on WhatsApp', 'Hi', '') || '');
-  const pages = { product: () => productPage(decodeURIComponent(id || '')), bag: bagPage, order: () => orderPage(id), track: () => trackPage(decodeURIComponent(id || '')), questions: questionsPage };
+  const pages = { product: () => productPage(decodeURIComponent(id || '')), bag: bagPage, order: () => orderPage(id), track: () => trackPage(decodeURIComponent(id || '')), questions: questionsPage,
+    quiz: () => quizPage(id), care: carePage, routine: () => routinePage(decodeURIComponent(id || '')) };
   $('view').replaceChildren(...(pages[page] || shopPage)());
   document.querySelectorAll('.top nav a').forEach(a => a.hash === '#/' + page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const h = document.querySelector('h1');
@@ -523,7 +790,7 @@ async function start() {
   const before = JSON.stringify(shop);
   await loadShop();
   const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-  if (!shop || /^#\/product\//.test(location.hash) && !document.querySelector('.item') || (JSON.stringify(shop) !== before && !typing && !location.hash.startsWith('#/order/'))) show(false);
+  if (!shop || /^#\/product\//.test(location.hash) && !document.querySelector('.item') || (JSON.stringify(shop) !== before && !typing && !/^#\/(order|quiz)/.test(location.hash))) show(false);
 }
 start();
 </script>
