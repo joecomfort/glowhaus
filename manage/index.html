@@ -95,19 +95,24 @@ video{width:100%;max-height:260px;border-radius:8px;background:#000;margin-top:1
 .figures{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:10px 0 0}
 .figures div{border-top:2px solid var(--ink);padding:10px 0 16px}
 .figures dt{font-size:14px;color:var(--soft)}.figures dd{margin:0;font:700 25px/1.2 var(--head);font-variant-numeric:tabular-nums}
+blockquote{margin:12px 0 0;background:var(--tile);border-radius:12px 12px 12px 3px;padding:12px 14px;white-space:pre-line;font-size:15px;overflow-wrap:anywhere}
+.ready{background:var(--wall);padding:22px 0 24px}.ready p{max-width:50ch;margin-top:6px}
+.plain{list-style:none;margin:8px 0 0;padding:0}
+.plain li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.plain span:last-child{text-align:right;white-space:nowrap}
 .todo{list-style:none;margin:8px 0 0;padding:0}
 .todo a{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-weight:600;text-decoration:none}
 .todo a span:first-child{text-decoration:underline}
 
 .tabs{position:fixed;inset:auto 0 0;z-index:6;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabs div{max-width:680px;margin:auto;display:flex;gap:4px}
-.tabs a{flex:1;display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;border-radius:99px;text-decoration:none;font-weight:600;font-size:15px}
+.tabs a{flex:1 1 0;position:relative;display:flex;justify-content:center;align-items:center;min-height:48px;border-radius:99px;text-decoration:none;font-weight:600;font-size:15px}
 .tabs a[aria-current=page]{background:var(--sun)}
-.tabs i{font-style:normal;font-size:13px;background:var(--ink);color:#fff;border-radius:99px;min-width:21px;padding:1px 6px;text-align:center}
+.tabs i{position:absolute;top:-3px;left:calc(50% + 14px);line-height:1.4;border:2px solid #fff;font-style:normal;font-size:12px;background:var(--ink);color:#fff;border-radius:99px;min-width:21px;padding:1px 6px;text-align:center}
 #login{max-width:400px;margin:0 auto;padding:14vh 16px 0}
 #note{position:fixed;left:16px;right:16px;top:66px;max-width:480px;margin:auto;pointer-events:none;box-shadow:0 0 0 3px #fff;background:var(--ink);color:#fff;border-radius:12px;padding:14px 18px;z-index:9}
 #note.wrong{background:var(--bad)}
-@media(max-width:380px){.tabs a{font-size:14px;gap:4px}.packs button,.counts span{width:66px}}
+@media(max-width:380px){.tabs a{font-size:14px}.packs button,.counts span{width:66px}}
 </style>
 </head>
 <body>
@@ -499,12 +504,44 @@ async function smallVideo(file, say) {
 const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
 const missingPage = () => [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: 'Product not found' }), el('div', { className: 'row' }, el('a', { className: 'btn main', href: '#stock', textContent: 'See all stock' })))];
 
+// ---------- refills, check-ins and customers who need help ----------
+const joined = w => w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1];
+const goesOut = (days, finish) => days < 0 ? 'should have finished on ' + finish : days === 0 ? 'should finish today' : 'should finish in ' + count(days, 'day');
+/** Sample customers have no real phone, so their cards show the message instead of sending it. */
+function messageRow(c, text, ...buttons) {
+  return c.sample ? [el('blockquote', { textContent: text }), p('Sample customer. This is the message a real customer would get.', 'small'), c.page && c.page.includes('#/my/') ? el('div', { className: 'row' }, el('a', { className: 'btn', href: c.page, target: '_blank', rel: 'noopener', textContent: 'See their routine page' })) : null]
+    : [el('div', { className: 'row' }, text ? whatsapp('Message', c.phone, text) : null, ...buttons)];
+}
+function stopButton(c) {
+  const b = el('button', { type: 'button', className: 'text', textContent: 'They asked me to stop messages', onclick: () => { ask(wrap, 'Stop refill reminders and check-ins for ' + c.name + '?', 'Yes, stop them', 'Messages stopped', 'stopMessages', c.phone); } });
+  const wrap = el('div', {}, b);
+  return c.sample ? null : wrap;
+}
+function refillsPage() {
+  const c = data.care, worth = c.due.reduce((t, g) => t + g.value, 0), none = !c.due.length && !c.checkIns.length && !c.help.length;
+  const group = (title, list, draw) => list.length ? [el('h2', { textContent: title + ' (' + list.length + ')' }), ...list.map(draw)] : [];
+  const plainList = (title, list, right) => list.length ? [el('h2', { textContent: title }), el('ul', { className: 'plain' }, ...list.map(x => el('li', {}, el('span', {}, el('b', { textContent: x.name }), el('br'), el('span', { className: 'small', textContent: x.item })), el('span', { className: 'small', textContent: right(x) }))))] : [];
+  return [el('section', { className: 'ready' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: c.due.length ? naira(worth) + ' in refills' : none ? 'No one to message' : 'Refills' }),
+    p(c.due.length ? count(c.due.length, 'customer is', 'customers are') + ' about to finish something. Message them before they buy it elsewhere.' : 'Customers appear here a week before something they bought should finish.'),
+    c.again.count ? p('In the last 30 days, customers bought ' + count(c.again.count, 'product') + ' again, worth ' + naira(c.again.money) + '.') : null)),
+  el('div', { className: 'wrap' },
+    ...group('Help first', c.help, h => el('article', { className: 'entry' }, el('h3', { textContent: h.name }), p(h.urgent ? 'Their skin is reacting' : 'Has a question about their routine', 'state ' + (h.urgent ? 'bad' : 'warn')),
+      p(h.urgent ? 'We told them to stop using the new products. Their refill reminders are paused until you tap Done.' : 'From order ' + h.order, 'small'), ...messageRow(h, h.text, doIt('Done', 'Marked as helped', false, 'helped', h.id)))),
+    ...group('Refills to message', c.due, g => { const out = g.items.filter(i => !i.inStock);
+      return el('article', { className: 'entry' }, el('div', { className: 'first' }, el('h3', { textContent: g.name }), el('span', { className: 'money', textContent: naira(g.value) })),
+        ...g.items.map(i => el('div', {}, i.name, el('span', { className: 'small', textContent: ', ' + goesOut(i.days, i.finish) }))),
+        out.length ? p(joined(out.map(i => i.name)) + (out.length === 1 ? ' is' : ' are') + ' sold out or hidden, so the message leaves ' + (out.length === 1 ? 'it' : 'them') + ' out.', 'state warn') : null,
+        ...messageRow(g, g.text, g.text ? doIt('Done', 'Marked as messaged', false, 'refillSent', g.ids) : null, doIt('Skip', 'Skipped', false, 'refillStop', g.ids)), stopButton(g)); }),
+    ...group('Check-ins to send', c.checkIns, f => el('article', { className: 'entry' }, el('h3', { textContent: f.name }), p({ 'Review Request': 'Ask for a review' }[f.type] || f.type.replace(' Check-in', '') + ' since delivery', 'state'), p('Order ' + f.order, 'small'), ...messageRow(f, f.text, doIt('Done', 'Marked as sent', false, 'checkInSent', f.id)), stopButton(f))),
+    ...plainList('Messaged, no new order yet', c.asked, x => x.date), ...plainList('Coming in the next 7 days', c.soon, x => x.date + ', ' + naira(x.value)))];
+}
+
 // ---------- today ----------
 const expiringNow = () => data.batches.filter(b => ['Expired', 'Stopped', 'No date'].includes(b.state));
 function todayPage() {
   const figure = (t, v) => el('div', {}, el('dt', { textContent: t }), el('dd', { textContent: v }));
   const low = data.products.filter(x => x.show && x.stock - x.held <= x.low), back = data.waiting.filter(w => w.back), nafdac = data.products.filter(x => !x.nafdac);
-  const jobs = [['Check your bank', claims().length, '#orders'], ['Pack or deliver', data.orders.filter(open_).length, '#orders'], ['Take off the shelf', expiringNow().length, '#expiry'], ['Tell people it is back', back.length, '#stock'], ['Buy more stock', low.length, '#stock', 'low'], ['Add NAFDAC numbers', nafdac.length, '#stock', 'No NAFDAC number']].filter(j => j[1]);
+  const care = data.care, jobs = [['Customers who need help', care.help.length, '#refills'], ['Check your bank', claims().length, '#orders'], ['Pack or deliver', data.orders.filter(open_).length, '#orders'], ['Refills to message', care.due.length, '#refills'], ['Check-ins to send', care.checkIns.length, '#refills'], ['Take off the shelf', expiringNow().length, '#expiry'], ['Tell people it is back', back.length, '#stock'], ['Buy more stock', low.length, '#stock', 'low'], ['Add NAFDAC numbers', nafdac.length, '#stock', 'No NAFDAC number']].filter(j => j[1]);
   return [el('div', { className: 'wrap page' }, el('h1', { tabIndex: -1, textContent: data.date }),
     el('h2', { textContent: 'To do' }), jobs.length ? el('ul', { className: 'todo' }, ...jobs.map(([t, n, href, f]) => el('li', {}, el('a', { href, onclick: () => { search = ''; filter = f === 'low' ? (low.some(FILTERS['Running low']) ? 'Running low' : 'Sold out') : f || 'All'; } }, el('span', { textContent: t }), el('span', { textContent: n }))))) : p('Nothing is waiting for you.'),
     data.quiz.length ? el('h2', { textContent: 'Took the skin quiz yesterday, no order yet' }) : null, ...data.quiz.map(q => el('div', { className: 'entry' }, el('h3', { textContent: q.name }), el('div', { className: 'row' }, whatsapp('Send their routine', q.phone, q.text)))),
@@ -515,11 +552,11 @@ function todayPage() {
 }
 
 // ---------- moving between pages ----------
-const TABS = [['orders', 'Orders', () => claims().length + data.orders.filter(open_).length], ['stock', 'Stock', () => data.waiting.filter(w => w.back).length], ['expiry', 'Expiry', () => expiringNow().length], ['today', 'Today', () => 0]];
+const TABS = [['orders', 'Orders', () => claims().length + data.orders.filter(open_).length], ['stock', 'Stock', () => data.waiting.filter(w => w.back).length], ['refills', 'Refills', () => data.care.due.length + data.care.checkIns.length + data.care.help.length], ['expiry', 'Expiry', () => expiringNow().length], ['today', 'Today', () => 0]];
 let shown = null;
 function show() {
   if (!data) return;
-  const [name, id] = location.hash.slice(1).split('/'), pages = { orders: ordersPage, stock: stockPage, expiry: expiryPage, today: todayPage, product: () => productPage(id), delivery: () => deliveryPage(id) };
+  const [name, id] = location.hash.slice(1).split('/'), pages = { orders: ordersPage, stock: stockPage, refills: refillsPage, expiry: expiryPage, today: todayPage, product: () => productPage(id), delivery: () => deliveryPage(id) };
   const page = Object.hasOwn(pages, name) ? name : 'orders', here = page + '/' + (id || ''), moved = here !== shown, at = scrollY;
   $('shopName').textContent = data.shop; $('refresh').hidden = page === 'product' || page === 'delivery'; // Refreshing would clear a half-filled form
   $('view').replaceChildren(...pages[page]());
