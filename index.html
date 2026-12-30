@@ -57,6 +57,8 @@ button{cursor:pointer}
 .stand li{flex:1 1 0;min-width:0;max-width:150px}
 .stand a{display:block;color:var(--on);text-decoration:none}
 .stand svg{display:block;width:100%;height:auto;max-height:230px}
+.pic .real{object-fit:contain;padding:6%}
+.stand .real{display:block;margin:0 auto;max-width:calc(100% - 6px);max-height:calc(var(--h)*var(--big,1));filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
 .board{background:#fff;height:14px;margin:0 -16px;box-shadow:0 10px 0 rgba(18,59,58,.18)}
 .under{display:flex;gap:0;list-style:none;margin:0;padding:20px 0 24px}
 .under li{flex:1 1 0;min-width:0;max-width:150px;text-align:center;font-size:12px;line-height:1.35;font-weight:600}
@@ -67,7 +69,7 @@ button{cursor:pointer}
 /* product list */
 .bar{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:22px 0 16px;scroll-margin-top:70px}
 .bar input{grid-column:1/-1;border:1.5px solid #7d9896;border-radius:8px;padding:10px 14px;min-height:50px;width:100%;background:#fff}
-.bar select{border:0;border-bottom:1.5px solid var(--ink);background:#fff;padding:8px 2px;min-height:44px;width:100%;min-width:0}
+.bar select{-webkit-appearance:none;appearance:none;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23123B3A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 4px center/12px 8px;padding:8px 24px 8px 2px;text-overflow:ellipsis;min-height:44px;width:100%;min-width:0}
 .count{display:flex;gap:4px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 12px;list-style:none;margin:0;padding:0 0 40px}
 .card{text-decoration:none;color:inherit;display:block}
@@ -176,8 +178,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px}
 .private{font-size:14px;margin-top:18px}
 .still{margin-top:32px}.still p{font-size:15px;font-weight:600}
 .stock{display:grid;grid-template-columns:repeat(12,1fr);align-items:end;margin-top:12px}
-.stock svg{width:100%;height:auto;display:block;transition:opacity .3s}
-.stock svg.out{opacity:.13}
+.stock span{transition:opacity .3s}.stock span.out{opacity:.13}
+.stock svg,.stock .real{width:100%;height:auto;display:block}
+.stock .real{max-height:58px;padding:0 2px;object-fit:contain;object-position:bottom}
 .still .board{margin:0;height:10px}
 .own svg{opacity:.55}.own svg path{stroke-dasharray:5 4}
 .pickline{grid-template-columns:28px 60px 1fr;align-items:center}
@@ -189,12 +192,12 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink);flex:none;ma
 .plan strong{display:block}
 .page .waitlist h2{margin-bottom:6px}
 .page h2+p{margin-top:8px}
-@media(prefers-reduced-motion:reduce){.stock svg{transition:none}}
+@media(prefers-reduced-motion:reduce){.stock span{transition:none}}
 
 @media(min-width:760px){
   .shelf h1{padding-top:34px}
   .shelf .pills{flex-wrap:wrap;margin:16px 0 0;padding:4px 0}
-  .stand{gap:18px;min-height:250px}.under{gap:18px}.under li{font-size:15px}
+  .stand{--big:1.35;gap:18px;min-height:250px}.under{gap:18px}.under li{font-size:15px}
   .board{margin:0}
   .bar{grid-template-columns:2fr 1fr 1fr 1fr 1fr}.bar input{grid-column:auto}
   .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
@@ -256,9 +259,44 @@ function note(...kids) {
 const wa = text => 'https://wa.me/' + shop.whatsapp + '?text=' + encodeURIComponent(text);
 const waLink = (label, text, cls = 'other wide') => !shop.whatsapp ? null : el('a', { className: cls, href: wa(text), target: '_blank', rel: 'noopener', textContent: label });
 const find = id => shop.products.find(p => p.id === id);
-const photo = p => el('div', { className: 'pic' }, p.photos.length ? el('img', { src: p.photos[0], alt: p.name, loading: 'lazy', onerror() { this.replaceWith(pack(p)); } }) : pack(p));
+const photo = p => el('div', { className: 'pic' }, p.photos.length ? el('img', { src: p.photos[0], alt: p.name, loading: 'lazy', onerror() { this.replaceWith(realPack(p)); } }) : pack(p));
 const stockTag = p => !p.left ? el('span', { className: 'tag bad', textContent: 'Sold out' }) : p.low ? el('span', { className: 'tag warn', textContent: p.left === 1 ? 'Last one' : 'Only ' + p.left + ' left' }) : null;
 const plain = c => c.toLowerCase();
+
+// ---------- real packs for the shelf: product photos with the background removed ----------
+// Main photo in Google Drive: its cut-out in the shelf folder. A new photo needs a new cut-out; until then the shelf shows the drawing, so an old pack never appears.
+const CUTOUTS = {
+  '1cy0M9gA_6ACsKcvsIaCA-sJhhJEBcCrX': 'SKN-001',
+  '1PTuOKOCVmIdYQB96uFwcoupPb4xqkDTY': 'SKN-002',
+  '19DdmfQnmFzgRvxWjwaqdE5-jpdULzlrW': 'SKN-003',
+  '1BAJPn5pUN2Wy4EyGsZx3PxSDXtvqfxQQ': 'SKN-004',
+  '1lMrB6niiEHbX5WuwiaWGeCA0tpWxjMiK': 'SKN-005',
+  '18a3UPeZMG70yPC6TO3U2zK1cRGfHSPcl': 'SKN-006',
+  '1g2J0mMV63vnjSYVMXhtWHw7KjyKR_XGP': 'SKN-007',
+  '16ryrzhvkRLDACCEyTstO0E7vIOjoHutg': 'SKN-008',
+  '1HELLuA5RfyPtcWfSLkpnsr961vBs0gLW': 'SKN-009',
+  '1e358zS1uvE2H1hFLvZNCcxGrcf-_2nCq': 'SKN-010',
+  '1a_Qc4n0fZWUcrtFAKZf3J3M6wHByOf5A': 'SKN-011',
+  '1MID09g6mBhpo1N6URO6CAIALpli-V__n': 'SKN-012',
+  '10hyBidojPO6ZjPbjlatVwNY9ykabP6Av': 'SKN-013',
+  '1rlzrZbFXQQak764dpNwT4zHTV0PlNNC_': 'SKN-014',
+  '15f64NEOFCXHYTEEYu6Fw2E-VSw4SnYsz': 'SKN-015',
+  '1mW8T-xh3Fp2DRVCcOGUwjAKs-z8rRsCj': 'SKN-016',
+  '1K42isw3CbAXXU4kD5RxlxqQg2pwJbXPJ': 'SKN-017',
+  '1rkE2N1OgEB4gg1kbHXBEOAI7sjVQsQ-Q': 'SKN-018',
+  '1-dsk1oq1JwaMYaKkNHCv6aq7Jniyh11A': 'SKN-019',
+  '1WPUWxst3TBhD7sphFIN2qCDc08RudAdo': 'SKN-020',
+  '1Vb0pcez1EvQ71yLqCKE4qK4CIFDBxdSS': 'SKN-021',
+  '1s2wKhMkGzNyPv075pteXFlL7w3t6uuwi': 'SKN-022',
+  '1viIRxOMxVykin5qreoj_NUmZ6GtbItC7': 'SKN-023',
+  '1IKj5rTGN71poveNq-_5VzQPx_5GAS7Z7': 'SKN-024',
+  '1Sk8WTik96sroylLES9RuaGrbsPla1uyR': 'SKN-025',
+};
+const TALL = { Cleanser: 172, Toner: 168, Serum: 138, Treatment: 156, Moisturiser: 160, Sunscreen: 150, Body: 176 };
+function realPack(p) {
+  const file = CUTOUTS[(/\/d\/([\w-]+)/.exec(p.photos[0]) || [])[1]];
+  return file ? el('img', { className: 'real', src: 'shelf/' + file + '.webp', alt: '', style: '--h:' + (TALL[p.step] || 160) + 'px', onerror() { this.replaceWith(pack(p)); } }) : pack(p);
+}
 
 // ---------- drawings of the packs, for products without a photo. Every pack stands on y = 200 ----------
 const PACKS = {
@@ -325,7 +363,7 @@ function shopPage() {
     const now = shop.products.filter(p => p.left && suits(p) && (p.when === 'Both' || p.when === pick.time)), rank = p => ORDER_OF_USE.indexOf(p.step);
     const picks = pick.concern ? now.slice(0, 5).sort((a, b) => rank(a) - rank(b)) : ORDER_OF_USE.filter(s => s !== 'Body').map(s => now.find(p => p.step === s)).filter(Boolean);
     says.textContent = !picks.length ? 'Nothing in stock for this yet' : 'For ' + (pick.concern ? plain(pick.concern) : pick.time === 'Night' ? 'the night' : 'the morning');
-    stand.replaceChildren(...picks.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name + ', ' + naira(p.price) } }, pack(p)))));
+    stand.replaceChildren(...picks.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name + ', ' + naira(p.price) } }, realPack(p)))));
     under.replaceChildren(...picks.map(p => el('li', {}, el('a', { href: '#/product/' + p.id, tabIndex: -1 }, p.step === 'Body' ? 'Body care' : p.step, el('span', { textContent: naira(p.price) })))));
   }
   function list() {
@@ -415,7 +453,7 @@ const answered = q => q.max || q.none ? quizOn.has(q.key) : quiz[q.key] !== unde
 /** The packs that still suit this person. They leave the shelf as questions are answered. */
 function quizShelf() {
   const body = el('div', { className: 'stock', attrs: { 'aria-hidden': 'true' } }), says = el('p', { attrs: { role: 'status' } });
-  const all = shop.products.filter(p => p.left), packs = all.map(p => { const e = pack(p); body.append(e); return e; });
+  const all = shop.products.filter(p => p.left), packs = all.map(p => { const e = el('span', {}, realPack(p)); body.append(e); return e; });
   const draw = () => { const fits = possible(all, quiz); packs.forEach((e, i) => e.classList.toggle('out', !fits.includes(all[i]))); says.textContent = fits.length + (fits.length === 1 ? ' product' : ' products') + ' in stock could suit you'; };
   draw();
   return { box: el('div', { className: 'still' }, says, body, el('div', { className: 'board' })), draw };
@@ -502,7 +540,7 @@ function routinePage(link) {
     switcher.replaceChildren(...['Morning', 'Night'].map(t => el('button', { textContent: t, attrs: { 'aria-pressed': time === t }, onclick: () => { time = t; fill(); [...switcher.children].find(b => b.textContent === t).focus({ preventScroll: true }); } })));
     const now = all.filter(p => p.when === 'Both' || p.when === time);
     says.textContent = now.length ? 'Use them from left to right' : 'Nothing to use at this time';
-    stand.replaceChildren(...now.map(p => el('li', { className: p.own ? 'own' : '' }, p.own ? pack(p) : el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name } }, pack(p)))));
+    stand.replaceChildren(...now.map(p => el('li', { className: p.own ? 'own' : '' }, p.own ? pack(p) : el('a', { href: '#/product/' + p.id, attrs: { 'aria-label': p.name } }, realPack(p)))));
     under.replaceChildren(...now.map((p, i) => el('li', {}, (i + 1) + '. ' + (p.step === 'Body' ? 'Body care' : p.step), p.own ? el('span', { textContent: 'Yours' }) : null)));
   };
   const shelf = el('section', { className: 'shelf' }, el('div', { className: 'wrap' }, el('h1', { tabIndex: -1, textContent: shared ? 'Your saved routine' : 'Your routine' }),
